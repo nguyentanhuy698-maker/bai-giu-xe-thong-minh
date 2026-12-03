@@ -31,11 +31,11 @@ Toàn bộ trang web dùng bộ nhận diện **Moto-Chan** (logo, favicon và h
 
 Hai trang web là HTML độc lập, mở trực tiếp bằng trình duyệt, không cần cài đặt.
 
-> Đây là mô phỏng giao diện và luồng xử lý để minh họa, chưa kết nối phần cứng thật.
+> Trang web chạy được độc lập để minh họa. Khi có phần cứng, firmware trong `firmware/` và máy chủ trong `server/` nối mạch thật với trang quản lý qua MQTT. Tổng hợp toàn bộ dự án: [`docs/TONG-HOP-DU-AN.md`](docs/TONG-HOP-DU-AN.md).
 
 ## Cập nhật: phương án chọn sau khi đối chiếu phần mềm bãi xe thương mại
 
-- Mỗi làn chụp 2 ảnh: biển số và người lái (ESP32-CAM thứ hai).
+- Mỗi làn 1 ESP32-CAM chụp biển số (phương án chụp thêm người lái đã bỏ để khớp phần cứng và ngân sách).
 - Thẻ và biển số không khớp: còi 5 V và đèn đỏ nháy cho tới khi nhân viên quyết định.
 - Phí vãng lai theo lượt, giá ngày / đêm, phụ thu mỗi đêm gửi qua; vẫn chọn được tính theo giờ trong trang quản lý.
 - Quy trình mất thẻ: tra theo biển số, đối chiếu ảnh lúc vào, khóa thẻ, thu phí, ghi nhật ký.
@@ -51,7 +51,7 @@ Hai trang web là HTML độc lập, mở trực tiếp bằng trình duyệt, k
 ## Cập nhật: thiết bị, nhận dạng, mở barie tay, xe cần chú ý, nhật ký
 
 - Thiết bị: trạng thái máy chủ, broker, ESP32, đầu đọc, camera, barie, cảm biến; cảnh báo đầu trang khi mất kết nối; nhật ký sự cố.
-- Lịch sử gửi xe: bấm vào lượt gửi để xem ảnh biển số và người lái lúc vào, lúc ra; sửa biển số khi camera đọc sai (giữ lại biển gốc).
+- Lịch sử gửi xe: bấm vào lượt gửi để xem ảnh biển số lúc vào, lúc ra; sửa biển số khi camera đọc sai (giữ lại biển gốc).
 - Nhận dạng: tỉ lệ đọc đúng, số lần phải nhập tay, độ trễ trung bình và p95, phân bố độ trễ, xuất Excel cho Chương 4.
 - Mở barie bằng tay có chọn lý do và ghi tên người mở; trang mô phỏng nhận lệnh và mở barie.
 - Danh sách xe cần chú ý (báo mất cắp, cấm gửi, nợ phí): xe trong danh sách ở trong bãi hoặc vừa vào là có cảnh báo.
@@ -175,7 +175,7 @@ Bảng lương chỉ để tham khảo, chưa tính bảo hiểm xã hội và t
 
 - **Màn hình làm việc ở chốt,** bố cục theo phần mềm bãi xe thương mại, gồm 4 vùng:
   - thống kê (doanh thu, lượt vào/ra, xe trong bãi, người trực, đồng hồ);
-  - camera biển số và camera người lái của từng làn;
+  - camera biển số của từng làn (ảnh thật khi chạy `server/may_chu.py`);
   - ảnh chụp lúc quẹt thẻ (làn ra đặt ảnh lúc vào cạnh ảnh lúc ra);
   - thông tin lượt xe (mã thẻ, loại vé, biển số, giờ vào/ra, thời gian gửi, giá vé, kết quả).
 - **Thao tác:** nút Mở barie, phím tắt F1/F2, nút Xử lý cảnh báo khi biển số không khớp. Có chế độ toàn màn hình cho máy tính đặt ở chốt.
