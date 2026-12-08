@@ -63,9 +63,9 @@ PARKED_FILE = os.path.join(DATA_DIR, "trong_bai.json")
 MONTHLY_FILE = os.path.join(DATA_DIR, "the_thang.txt")   # mỗi dòng 1 UID thẻ tháng, ví dụ A3:4F:19:7C
 
 if not FAKE_CAM:
-    from nhan_dang import nhan_dang_camera, khac_nhau, chuan_hoa
+    from nhan_dang import nhan_dang_camera, khac_nhau, chuan_hoa, khoa_bien
 else:
-    from nhan_dang import khac_nhau, chuan_hoa
+    from nhan_dang import khac_nhau, chuan_hoa, khoa_bien
 
 lock = threading.Lock()
 pre = {"in": None, "out": None}                  # ảnh chụp sẵn: (thời điểm, jpeg)
@@ -100,10 +100,29 @@ def load_monthly():
 
 parked = load_parked()                           # uid -> {"plate", "t_in", "img"}
 monthly_cards = load_monthly()
+# Trang quản lý gửi {ROOT}/config (bản tin giữ lại) mỗi khi nối broker hoặc khi dữ liệu đổi:
+# sức chứa, thẻ tháng còn hạn, thẻ đã báo mất, xe cần chú ý. Trang là nơi quản lý các danh sách này.
+cfg = {"cap": None, "monthly": set(), "locked": set(), "watch": {}}
+
+
+def capacity():
+    return cfg["cap"] or CAPACITY
+
+
+def is_monthly(uid):
+    return uid in monthly_cards or uid in cfg["monthly"]       # thẻ trong the_thang.txt hoặc thẻ còn hạn trên trang
+
+
+def watch_of(*plates):
+    for p in plates:
+        w = cfg["watch"].get(khoa_bien(p)) if p else None
+        if w:
+            return w
+    return None
 
 
 def fee_for(uid, t_in):
-    if uid in monthly_cards:
+    if is_monthly(uid):
         return 0
     hours = (time.time() - t_in) / 3600
     return FEE_BASE if hours <= 4 else FEE_BASE + int(-(-(hours - 4) // 2)) * FEE_STEP
@@ -151,12 +170,14 @@ def precapture(lane):
 
 # ===================== QUYẾT ĐỊNH =====================
 def decide_entry(uid, r, img):
-    base = {"uid": uid, "monthly": uid in monthly_cards, "img": img, "conf": r["conf"], "ms": r["ms"]}
+    base = {"uid": uid, "monthly": is_monthly(uid), "img": img, "conf": r["conf"], "ms": r["ms"]}
     with lock:
+        if uid in cfg["locked"]:
+            return "deny", "gap_bao_ve", "the da bao mat va bi khoa", {**base, "code": "locked", "plate": r["plate"] or ""}
         if uid in parked:
             return "deny", "gap_bao_ve", "the dang co xe trong bai", {**base, "code": "dup", "plate": parked[uid]["plate"]}
-        if len(parked) >= CAPACITY:
-            return "deny", "bai_day", f"bai day {len(parked)}/{CAPACITY}", {**base, "code": "full"}
+        if len(parked) >= capacity():
+            return "deny", "bai_day", f"bai day {len(parked)}/{capacity()}", {**base, "code": "full"}
         if not r["plate"]:
             return "deny", "gap_bao_ve", "khong doc duoc bien so, cho bao ve nhap tay", {**base, "code": "ocr_fail"}
         for u, rec in parked.items():
@@ -165,13 +186,15 @@ def decide_entry(uid, r, img):
         t_in = time.time()
         parked[uid] = {"plate": r["plate"], "t_in": t_in, "img": img}
         save_parked()
-        return "open", "moi_qua", f"ghep cap {uid} <-> {r['plate']} | trong bai {len(parked)}/{CAPACITY}", \
+        return "open", "moi_qua", f"ghep cap {uid} <-> {r['plate']} | trong bai {len(parked)}/{capacity()}", \
             {**base, "code": "in", "plate": r["plate"], "t_in": int(t_in * 1000)}
 
 
 def decide_exit(uid, r, img):
-    base = {"uid": uid, "monthly": uid in monthly_cards, "img": img, "conf": r["conf"], "ms": r["ms"]}
+    base = {"uid": uid, "monthly": is_monthly(uid), "img": img, "conf": r["conf"], "ms": r["ms"]}
     with lock:
+        if uid in cfg["locked"]:
+            return "deny", "gap_bao_ve", "the da bao mat va bi khoa", {**base, "code": "locked", "plate": r["plate"] or ""}
         rec = parked.get(uid)
         if rec is None:
             return "deny", "gap_bao_ve", "the khong co luot vao", {**base, "code": "no_entry", "plate": r["plate"] or ""}
@@ -179,14 +202,19 @@ def decide_exit(uid, r, img):
         if not r["plate"]:
             return "deny", "gap_bao_ve", "khong doc duoc bien so luc ra, cho bao ve doi chieu", {**info, "code": "ocr_fail"}
         d = khac_nhau(r["plate"], rec["plate"])
+        w = watch_of(rec["plate"], r["plate"])      # xe báo mất cắp hoặc cấm gửi (trang chỉ gửi 2 lý do này)
         if d > MAX_DIFF:
-            return "deny", "khong_khop", f"the cua {rec['plate']} nhung xe la {r['plate']}", {**info, "code": "mismatch", "plate": r["plate"]}
+            extra = {"watch": w.get("reason", "")} if w else {}
+            return "deny", "khong_khop", f"the cua {rec['plate']} nhung xe la {r['plate']}", {**info, "code": "mismatch", "plate": r["plate"], **extra}
+        if w:                                    # xe báo mất cắp, cấm gửi, nợ phí: giữ lại cho bảo vệ xử lý
+            return "deny", "gap_bao_ve", f"{rec['plate']} trong danh sach can chu y ({w.get('reason', '')})", \
+                {**info, "code": "watch", "plate": rec["plate"], "watch": w.get("reason", "")}
         fee = fee_for(uid, rec["t_in"])
         del parked[uid]
         save_parked()
         what = "the thang" if fee == 0 else f"thu {fee:,}d".replace(",", ".")
         near = f" (doc {r['plate']}, lech {d} ky tu)" if d else ""
-        return "open", "moi_qua", f"{rec['plate']} khop the{near}, {what} | trong bai {len(parked)}/{CAPACITY}", \
+        return "open", "moi_qua", f"{rec['plate']} khop the{near}, {what} | trong bai {len(parked)}/{capacity()}", \
             {**info, "code": "out", "plate": rec["plate"], "fee": fee}
 
 
@@ -224,6 +252,51 @@ def handle_card(client, lane, data):
         busy[lane] = False
 
 
+# ===================== ĐỒNG BỘ VỚI TRANG QUẢN LÝ =====================
+def apply_config(data):
+    with lock:
+        cap = data.get("cap")
+        cfg["cap"] = int(cap) if isinstance(cap, (int, float)) and cap > 0 else None
+        cfg["monthly"] = {str(u).upper() for u in data.get("monthly", [])}
+        cfg["locked"] = {str(u).upper() for u in data.get("locked", [])}
+        cfg["watch"] = {khoa_bien(w.get("plate")): w for w in data.get("watch", []) if isinstance(w, dict) and w.get("plate")}
+        # thẻ đã khoá mà máy chủ vẫn ghi trong bãi: trang đã đóng lượt (mất thẻ) lúc máy chủ không nhận được parked/close
+        stale = [u for u in cfg["locked"] if u in parked]
+        for u in stale:
+            parked.pop(u)
+        if stale:
+            save_parked()
+    if stale:
+        log("out", f"bỏ khỏi bãi {len(stale)} thẻ đã khoá trên trang: {', '.join(stale)}")
+    log("", f"nhận cài đặt từ trang quản lý: sức chứa {capacity()}, {len(cfg['monthly'])} thẻ tháng còn hạn, "
+            f"{len(cfg['locked'])} thẻ bị khoá, {len(cfg['watch'])} xe cần chú ý")
+
+
+def parked_close(data):
+    """Trang đã đóng lượt bằng tay (mở barie tay ở làn ra, khách mất thẻ): bỏ thẻ khỏi bãi để lần quẹt sau không báo dup."""
+    uid, plate = str(data.get("uid", "")).upper(), data.get("plate") or ""
+    with lock:
+        if uid not in parked and plate:
+            uid = next((u for u, rec in parked.items() if khac_nhau(rec["plate"], plate) == 0), uid)
+        rec = parked.pop(uid, None)
+        if rec:
+            save_parked()
+    log("out", f"trang quản lý đóng lượt {uid} {plate} ({data.get('reason', '')}, {data.get('by', '')})"
+               + ("" if rec else ": máy chủ không có lượt này"))
+
+
+def parked_add(data):
+    """Trang tạo lượt gửi không thẻ (mở barie tay ở làn vào): tính vào sức chứa như xe quẹt thẻ."""
+    uid, plate = str(data.get("uid", "")).upper(), data.get("plate") or ""
+    if not uid:
+        return
+    t_in = data.get("t_in")
+    with lock:
+        parked[uid] = {"plate": plate, "t_in": t_in / 1000 if isinstance(t_in, (int, float)) else time.time(), "img": "", "manual": True}
+        save_parked()
+    log("in", f"trang quản lý tạo lượt không thẻ {uid} {plate} ({data.get('by', '')}) | trong bai {len(parked)}/{capacity()}")
+
+
 # ===================== MQTT =====================
 def on_connect(client, userdata, flags_, reason_code, properties=None):
     log("", f"đã kết nối broker {BROKER}:{PORT}, theo dõi {ROOT}/#  |  camera: {'GIẢ LẬP' if FAKE_CAM else CAMS}  |  OCR: {OCR}")
@@ -235,8 +308,14 @@ def on_message(client, userdata, msg):
     try:
         data = json.loads(msg.payload.decode())
     except ValueError:
+        return                                  # bản tin rỗng (xoá bản tin giữ lại) hoặc không phải JSON
+    if not isinstance(data, dict):
         return
-    if len(parts) == 4 and parts[1] == "lane" and parts[2] in ("in", "out"):
+    if parts[1:] == ["config"]:
+        apply_config(data)
+    elif len(parts) == 3 and parts[1] == "parked" and parts[2] in ("close", "add"):
+        (parked_close if parts[2] == "close" else parked_add)(data)
+    elif len(parts) == 4 and parts[1] == "lane" and parts[2] in ("in", "out"):
         lane, leaf = parts[2], parts[3]
         if leaf == "card":
             threading.Thread(target=handle_card, args=(client, lane, data), daemon=True).start()
@@ -286,7 +365,7 @@ def main():
             if cmd == "i":
                 for u, r in parked.items():
                     print(f"  {u:14} {r['plate']:14} vào {time.strftime('%d/%m %H:%M', time.localtime(r['t_in']))}")
-                print(f"  {len(parked)}/{CAPACITY} xe")
+                print(f"  {len(parked)}/{capacity()} xe")
             elif cmd.startswith("x "):
                 with lock:
                     u = cmd[2:].strip().upper()

@@ -104,8 +104,12 @@ bai-giu-xe-thong-minh/
   - `lane/{in|out}/card`, `/arrive`, `/ir`: ESP32 gửi lên.
   - `lane/{in|out}/cmd`: máy chủ hoặc trang quản lý (mở tay) gửi xuống.
   - `pillar/status`: nhịp tim của ESP32.
+  - `config` (bản tin giữ lại, trang quản lý gửi máy chủ): `{"cap", "monthly":[UID], "locked":[UID], "watch":[{"plate","reason"}]}`. Trang là nơi quản lý sức chứa, thẻ tháng, thẻ báo mất, xe cần chú ý; gửi lại khi nối broker và khi nội dung đổi. `watch` chỉ gồm xe báo mất cắp và cấm gửi (xe nợ phí trang tự nhắc, không chặn ở làn). Trang **không gửi** `config` lên broker công cộng (HiveMQ, EMQX, mosquitto.org…) vì ai cũng đọc được; khi đó máy chủ dùng `SUC_CHUA` và `the_thang.txt`.
+  - `parked/close`, `parked/add` (trang gửi máy chủ): trang đã đóng lượt bằng tay (mở tay làn ra, khách mất thẻ) hoặc tạo lượt không thẻ (mở tay làn vào). `{"uid","plate","reason","t_in","by"}`. Lúc trang chưa nối broker thì xếp hàng đợi, nối lại mới gửi.
+  - ESP32 chỉ nghe `lane/{in|out}/cmd`, nên 3 topic trên không làm đổi firmware.
+- **Phí gửi xe** do trang quản lý tính theo biểu giá của trang (giá lúc xe vào, phụ thu qua đêm); số `fee` máy chủ gửi kèm chỉ để tham khảo.
 - **Mã âm thanh** gửi kèm lệnh: `moi_qua`, `bai_day`, `gap_bao_ve`, `khong_khop`, `loi_ket_noi`. Tương ứng 5 file `0001.mp3`–`0005.mp3` trong thư mục `mp3/` trên thẻ microSD.
-- **Mã kết quả** (`code`) trong lệnh: `in`, `out`, `full`, `dup`, `dup_plate`, `ocr_fail`, `no_entry`, `mismatch`, `timeout` (máy chủ xử lý quá `HAN_CHOT_MS` = 4,3 s: không ghi lượt, loa báo hệ thống bận).
+- **Mã kết quả** (`code`) trong lệnh: `in`, `out`, `full`, `dup`, `dup_plate`, `ocr_fail`, `no_entry`, `mismatch`, `timeout` (máy chủ xử lý quá `HAN_CHOT_MS` = 4,3 s: không ghi lượt, loa báo hệ thống bận), `watch` (xe trong danh sách cần chú ý ở làn ra: giữ lại), `locked` (thẻ đã báo mất).
 
 ### Nối chân ESP32 DevKit V1
 

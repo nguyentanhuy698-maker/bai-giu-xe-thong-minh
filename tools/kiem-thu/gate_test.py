@@ -9,8 +9,11 @@ B='http://localhost:8771/quan-ly.html'; ROOT='test-da2'
 res=[]
 def ok(n,c,i=''): res.append(bool(c)); print(('ĐẠT ' if c else 'LỖI ')+n+' — '+str(i)[:300], flush=True)
 got=[]
-esp=m.Client(m.CallbackAPIVersion.VERSION2, client_id='fake-esp32'); esp.on_message=lambda c,u,msg: got.append((msg.topic, json.loads(msg.payload)))
-esp.connect('127.0.0.1',1883); esp.subscribe(f'{ROOT}/lane/+/cmd'); esp.loop_start()
+esp=m.Client(m.CallbackAPIVersion.VERSION2, client_id='fake-esp32'); esp.on_message=lambda c,u,msg: got.append((msg.topic, json.loads(msg.payload))) if msg.payload else None
+esp.connect('127.0.0.1',1883); esp.subscribe(f'{ROOT}/lane/+/cmd'); esp.subscribe(f'{ROOT}/config'); esp.subscribe(f'{ROOT}/parked/+'); esp.loop_start()
+# bản tin config giữ lại trên broker: xoá trước khi chạy và khi thoát, để không lẫn sang lần chạy sau
+def xoa_config(): esp.publish(f'{ROOT}/config', b'', retain=True).wait_for_publish(2)
+xoa_config(); import atexit; atexit.register(xoa_config)
 srv=subprocess.Popen([__import__('sys').executable,''+_os.path.join(REPO,'wokwi','server_mock.py')+''], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env={**os.environ,'MQTT_BROKER':'127.0.0.1','TOPIC_ROOT':ROOT,'PYTHONUNBUFFERED':'1'})
 srvlog=[]; threading.Thread(target=lambda: [srvlog.append(l) for l in srv.stdout], daemon=True).start()
 def card(lane, uid): esp.publish(f'{ROOT}/lane/{lane}/card', json.dumps({'uid':uid,'lane':lane,'ms':int(time.time()*1000)}))
@@ -27,9 +30,12 @@ async def main():
     await pg.fill('#gf_url','ws://127.0.0.1:8090'); await pg.fill('#gf_root', ROOT); await pg.click('#gOk'); await pg.wait_for_timeout(500)
     await pg.click('[data-act=gate-on]'); await pg.wait_for_timeout(2500)
     src = await pg.inner_text('.gate-src'); ok('Kết nối broker qua WebSocket từ trình duyệt', 'đã nối broker' in src, src)
+    cf = [g[1] for g in got if g[0] == f'{ROOT}/config']
+    ws = cf[-1]['watch'] if cf else []
+    ok('Nối broker: trang gửi cài đặt cho máy chủ (sức chứa, thẻ tháng, thẻ khoá, chỉ xe mất cắp/cấm gửi)', cf and cf[-1]['cap'] == 50 and len(cf[-1]['monthly']) > 0 and isinstance(cf[-1]['locked'], list) and ws and all(w['reason'] in ('stolen', 'banned') for w in ws) and not any(w['plate'] == '59-K2 888.88' for w in ws), cf[-1:] and {k: (len(v) if isinstance(v, list) else v) for k, v in cf[-1].items()})
     before = await pg.evaluate("document.querySelector('.gstat:nth-child(3) b').innerText")
     esp.publish(f'{ROOT}/pillar/status', json.dumps({'rssi':-58,'uptime':321,'in':'IDLE','out':'IDLE'}))
-    card('in','6D:41:3E:C8'); await pg.wait_for_timeout(300)
+    gio_vao = time.localtime().tm_hour; card('in','6D:41:3E:C8'); await pg.wait_for_timeout(300)
     wait = await pg.inner_text('.lane.in .lst')
     await pg.wait_for_timeout(2500)
     st = await pg.inner_text('.lane.in .lst'); info = await pg.inner_text('.lane.in .info'); after = await pg.evaluate("document.querySelector('.gstat:nth-child(3) b').innerText")
@@ -42,7 +48,8 @@ async def main():
     st2 = await pg.inner_text('.lane.out .lst'); price = await pg.inner_text('.lane.out .price b'); info2 = await pg.inner_text('.lane.out .info')
     await pg.screenshot(path=_os.path.join(SHOTS, 'g2_out.png'), full_page=True)
     ev = json.loads(await pg.evaluate("localStorage.bgx_events")); outs=[e for e in ev if e['type']=='out' and e['uid']=='6D:41:3E:C8']
-    ok('Quẹt thẻ làn ra: so biển lúc vào và lúc ra, hiện giá vé, ghi lượt ra', 'Mời xe ra' in st2 and '3.000đ' in price and 'Khớp' in info2 and len(outs)==1 and outs[0]['fee']==3000, (st2, price))
+    gia = 3000 if 6 <= gio_vao < 18 else 5000   # biểu giá mặc định của trang theo giờ vào: ngày 3.000 đ, đêm 5.000 đ
+    ok('Quẹt thẻ làn ra: so biển lúc vào và lúc ra, hiện giá vé theo biểu giá của trang, ghi lượt ra', 'Mời xe ra' in st2 and f'{gia:,}đ'.replace(',', '.') in price and 'Khớp' in info2 and len(outs)==1 and outs[0]['fee']==gia, (st2, price, gia))
     # các trang khác dùng dữ liệu từ phần cứng
     await pg.evaluate("location.hash='#lich-su'"); await pg.wait_for_timeout(900); hist = await pg.inner_text('#main')
     banner = await pg.is_visible('#simBanner')
@@ -61,6 +68,17 @@ async def main():
     await pg.select_option('#gf_reason','rfid'); await pg.fill('#gf_plate','59-X1 123.45'); await pg.click('#gOk'); await pg.wait_for_timeout(1500)
     cmds=[g for g in got if g[0].endswith('/lane/in/cmd') and g[1].get('manual')]
     ok('Bấm Mở barie vào: ESP32 nhận lệnh {"action":"open","manual":true}', len(cmds)==1 and cmds[0][1]['action']=='open', got[-1:] if got else got)
+    add = [g[1] for g in got if g[0] == f'{ROOT}/parked/add']
+    ok('Mở tay làn vào: báo máy chủ tạo lượt không thẻ (tính vào sức chứa)', len(add)==1 and add[0]['uid'].startswith('KT-') and add[0]['plate']=='59-X1 123.45' and 'tao luot khong the' in ''.join(srvlog), add)
+    # mở tay làn ra cho một xe quẹt thẻ: máy chủ phải bỏ thẻ khỏi bãi, quẹt lại thẻ đó ở làn vào thì được vào (trước đây báo dup)
+    card('in','C0:FF:EE:01'); await pg.wait_for_timeout(2500)
+    got.clear(); await pg.click('.lane.out [data-act=manual]'); await pg.wait_for_timeout(400)
+    await pg.select_option('#gf_reason','rfid')
+    await pg.evaluate("(() => { const s = document.querySelector('#gf_key'); s.value = [...s.options].find(o => o.text.includes('C0:FF:EE:01')).value; s.dispatchEvent(new Event('change')); })()")
+    await pg.click('#gOk'); await pg.wait_for_timeout(1500)
+    cl = [g[1] for g in got if g[0] == f'{ROOT}/parked/close']; oc = [g[1] for g in got if g[0].endswith('/lane/out/cmd') and g[1].get('manual')]
+    card('in','C0:FF:EE:01'); await pg.wait_for_timeout(2500); st5 = await pg.inner_text('.lane.in .lst')
+    ok('Mở tay làn ra: lệnh kèm mã thẻ, máy chủ đóng lượt; quẹt lại thẻ đó ở làn vào được mời vào', len(cl)==1 and cl[0]['uid']=='C0:FF:EE:01' and oc and oc[0].get('uid')=='C0:FF:EE:01' and 'Mời xe vào' in st5, (cl, st5))
     # phím tắt F2
     await pg.keyboard.press('F2'); await pg.wait_for_timeout(400); t2 = await pg.inner_text('#gTitle') if await pg.evaluate("document.querySelector('#gDlg').open") else ''
     if t2: await pg.click('#gCancel')

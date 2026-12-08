@@ -52,7 +52,12 @@ $env:GIA_LAP_CAMERA="1"; python server/may_chu.py
 | `GIA_LAP_CAMERA` | `0` | `1` = biển số ngẫu nhiên, không cần camera |
 | `HAN_CHOT_MS` | `4300` | Xử lý một lượt lâu hơn mốc này thì **không ghi lượt**, gửi `deny` mã `timeout` và âm `loi_ket_noi`. ESP32 chỉ chờ 5000 ms: lệnh đến muộn hơn sẽ bị bỏ qua, nếu vẫn ghi lượt thì bãi có "xe ma" mà barie vẫn đóng |
 
-Gõ khi máy chủ đang chạy: `i` xem xe trong bãi, `x <mã thẻ>` xoá một thẻ khỏi bãi (khi bảo vệ đã xử lý tay), `q` thoát.
+Gõ khi máy chủ đang chạy: `i` xem xe trong bãi, `x <mã thẻ>` xoá một thẻ khỏi bãi, `q` thoát.
+
+**Đồng bộ với trang quản lý** (khi trang đang nối broker ở mục Máy giữ xe):
+
+- Trang gửi bản tin giữ lại `{ROOT}/config`: sức chứa (thay `SUC_CHUA`), thẻ tháng còn hạn (cộng thêm với `the_thang.txt`), thẻ đã báo mất (từ chối, mã `locked`), xe báo mất cắp hoặc cấm gửi (giữ ở làn ra, mã `watch`; xe nợ phí không bị chặn). Trang không gửi bản tin này lên broker công cộng (HiveMQ, EMQX, mosquitto.org…): khi đó máy chủ dùng `SUC_CHUA` và `the_thang.txt`.
+- Bảo vệ mở barie tay ở làn ra hoặc xử lý khách mất thẻ: trang gửi `{ROOT}/parked/close`, máy chủ bỏ thẻ khỏi bãi. Mở tay ở làn vào: `{ROOT}/parked/add`, máy chủ thêm lượt không thẻ. Lệnh `x <mã thẻ>` chỉ còn cần khi trang không nối broker lúc xử lý.
 
 ## Cách nhận dạng
 

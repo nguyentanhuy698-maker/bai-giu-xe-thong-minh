@@ -73,8 +73,8 @@ def chuan_hoa(text):
 
 
 def khoa_bien(plate):
-    """Bỏ dấu, khoảng trắng để so 2 biển số."""
-    return re.sub(r"[^A-Z0-9]", "", (plate or "").upper())
+    """Bỏ dấu, khoảng trắng để so 2 biển số. Đ coi như D (trang cho nhập Đ, OCR chỉ đọc ra D)."""
+    return re.sub(r"[^A-Z0-9]", "", (plate or "").upper().replace("Đ", "D"))
 
 
 def khac_nhau(a, b):

@@ -11,6 +11,7 @@ Chạy:     python server_mock.py
 
 Lệnh trả về ESP32 ở {ROOT}/lane/{in|out}/cmd. ESP32 chỉ đọc action, sound, msg; các trường còn lại
 (uid, code, plate, plate_in, monthly, t_in, fee) để trang quản lý mục "Máy giữ xe" hiển thị.
+Cũng nghe {ROOT}/config, {ROOT}/parked/close|add từ trang quản lý như máy chủ thật (trừ sức chứa: giữ CAPACITY = 3).
 Gõ khi đang chạy:
     s  + Enter  -> lượt RA kế tiếp giả lập xe bị đánh tráo thẻ (biển số không khớp)
     f  + Enter  -> lượt VÀO kế tiếp giả lập OCR không đọc được biển
@@ -33,6 +34,9 @@ MONTHLY_CARDS = {"A3:4F:19:7C"}       # thẻ tháng
 RECOGNIZE_DELAY = (0.4, 0.9)          # giả lập thời gian chụp ảnh + nhận dạng (giây)
 
 parked = {}                           # uid -> {"plate": str, "t_in": float}
+# từ trang quản lý ({ROOT}/config, bản tin giữ lại): thẻ tháng còn hạn, thẻ báo mất, xe cần chú ý.
+# Sức chứa vẫn là CAPACITY = 3 của bản giả lập để dễ thử bãi đầy (máy chủ thật server/may_chu.py dùng sức chứa của trang).
+cfg = {"monthly": set(), "locked": set(), "watch": {}}
 flags = {"swap_next": False, "ocr_fail_next": False}
 lock = threading.Lock()
 LETTERS = "ABCDEFGHKLMNPSTUVXYZ"
@@ -42,8 +46,16 @@ def random_plate():
     return f"{random.randint(50, 59)}-{random.choice(LETTERS)}{random.randint(1, 9)} {random.randint(100, 999)}.{random.randint(0, 99):02d}"
 
 
+def key(plate):
+    return "".join(c for c in (plate or "").upper().replace("Đ", "D") if c.isalnum())
+
+
+def is_monthly(uid):
+    return uid in MONTHLY_CARDS or uid in cfg["monthly"]
+
+
 def fee_for(uid, t_in):
-    if uid in MONTHLY_CARDS:
+    if is_monthly(uid):
         return 0
     hours = (time.time() - t_in) / 3600
     return FEE_BASE if hours <= 4 else FEE_BASE + int(-(-(hours - 4) // 2)) * FEE_STEP
@@ -62,7 +74,9 @@ def send(client, lane, action, sound, msg="", info=None):
 def decide_entry(uid):
     """Trả về (action, sound, msg). Gọi sau khi đã 'chụp ảnh và nhận dạng'."""
     with lock:
-        base = {"uid": uid, "monthly": uid in MONTHLY_CARDS}
+        base = {"uid": uid, "monthly": is_monthly(uid)}
+        if uid in cfg["locked"]:
+            return "deny", "gap_bao_ve", "the da bao mat va bi khoa", {**base, "code": "locked"}
         if uid in parked:
             return "deny", "gap_bao_ve", "the dang co xe trong bai", {**base, "code": "dup", "plate": parked[uid]["plate"]}
         if len(parked) >= CAPACITY:
@@ -78,15 +92,20 @@ def decide_entry(uid):
 def decide_exit(uid):
     with lock:
         rec = parked.get(uid)
-        base = {"uid": uid, "monthly": uid in MONTHLY_CARDS}
+        base = {"uid": uid, "monthly": is_monthly(uid)}
+        if uid in cfg["locked"]:
+            return "deny", "gap_bao_ve", "the da bao mat va bi khoa", {**base, "code": "locked"}
         if rec is None:
             return "deny", "gap_bao_ve", "the khong co luot vao", {**base, "code": "no_entry"}
         read_plate = rec["plate"]
         if flags["swap_next"]:
             flags["swap_next"] = False
             read_plate = random_plate()
+        w = cfg["watch"].get(key(rec["plate"])) or cfg["watch"].get(key(read_plate))
         if read_plate != rec["plate"]:
-            return "deny", "khong_khop", f"the cua {rec['plate']} nhung xe la {read_plate}", {**base, "code": "mismatch", "plate": read_plate, "plate_in": rec["plate"], "t_in": int(rec["t_in"] * 1000)}
+            return "deny", "khong_khop", f"the cua {rec['plate']} nhung xe la {read_plate}", {**base, "code": "mismatch", "plate": read_plate, "plate_in": rec["plate"], "t_in": int(rec["t_in"] * 1000), **({"watch": w.get("reason", "")} if w else {})}
+        if w:
+            return "deny", "gap_bao_ve", f"{rec['plate']} trong danh sach can chu y", {**base, "code": "watch", "plate": rec["plate"], "plate_in": rec["plate"], "t_in": int(rec["t_in"] * 1000), "watch": w.get("reason", "")}
         fee = fee_for(uid, rec["t_in"])
         del parked[uid]
         what = "the thang" if fee == 0 else f"thu {fee:,}d".replace(",", ".")
@@ -113,7 +132,30 @@ def on_message(client, userdata, msg):
         data = json.loads(msg.payload.decode())
     except ValueError:
         return
-    if len(parts) == 4 and parts[1] == "lane":
+    if not isinstance(data, dict):
+        return
+    if parts[1:] == ["config"]:
+        with lock:
+            cfg["monthly"] = {str(u).upper() for u in data.get("monthly", [])}
+            cfg["locked"] = {str(u).upper() for u in data.get("locked", [])}
+            cfg["watch"] = {key(w.get("plate")): w for w in data.get("watch", []) if isinstance(w, dict) and w.get("plate")}
+            for u in [u for u in cfg["locked"] if u in parked]:   # thẻ đã khoá trên trang (mất thẻ) mà còn trong bãi
+                parked.pop(u)
+        print(f"Cai dat tu trang quan ly: {len(cfg['monthly'])} the thang, {len(cfg['locked'])} the khoa, {len(cfg['watch'])} xe can chu y", flush=True)
+    elif len(parts) == 3 and parts[1] == "parked" and parts[2] in ("close", "add"):
+        uid = str(data.get("uid", "")).upper()
+        found = False
+        with lock:
+            if parts[2] == "close":
+                if uid not in parked and data.get("plate"):
+                    uid = next((u for u, r in parked.items() if key(r["plate"]) == key(data["plate"])), uid)
+                found = parked.pop(uid, None) is not None
+            elif uid:
+                t_in = data.get("t_in")
+                parked[uid] = {"plate": data.get("plate", ""), "t_in": t_in / 1000 if isinstance(t_in, (int, float)) else time.time()}
+                found = True
+        log("out" if parts[2] == "close" else "in", f"trang quan ly {'dong luot' if parts[2] == 'close' else 'tao luot khong the'} {uid} {'' if found else '(khong co trong bai)'}")
+    elif len(parts) == 4 and parts[1] == "lane":
         lane, leaf = parts[2], parts[3]
         if leaf == "card":
             threading.Thread(target=handle_card, args=(client, lane, data), daemon=True).start()

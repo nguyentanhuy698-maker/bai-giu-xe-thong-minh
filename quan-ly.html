@@ -1770,7 +1770,7 @@
           if (cards.some((c) => c.uid === newUid)) return `Mã thẻ ${newUid} đã có trong danh sách`;
         }
         const t2 = nowT(), pf = feeFor(s.tIn, t2, isMonthly), lf = priceNow().lostFee;
-        sessOps[keyOf(s)] = { tOut: t2, how: 'lost', fee: pf, pay: isMonthly ? 'monthly' : v.pay }; store.set('bgx_sessops', sessOps);
+        sessOps[keyOf(s)] = { tOut: t2, how: 'lost', fee: pf, pay: isMonthly ? 'monthly' : v.pay }; store.set('bgx_sessops', sessOps); dropGateParked(s);
         if (pf > 0) addTx({ kind: 'parking', amount: pf, pay: v.pay, ref: keyOf(s), ts: t2 });
         if (lf > 0) addTx({ kind: 'lost', amount: lf, pay: v.pay, ref: keyOf(s), ts: t2 });
         locked.unshift({ uid: s.uid, plate: s.plate, ts: t2, parkFee: pf, lostFee: lf, fee: pf + lf, pay: v.pay, newUid, staff: me.name });
@@ -1781,6 +1781,7 @@
           saveCards();
         }
         audit('Mất thẻ', `Khóa thẻ ${s.uid} của ${s.plate}, đóng lượt gửi`, 'Đang trong bãi', `Phí gửi ${money(pf)}, phí mất thẻ ${money(lf)}, ${PAY_TXT[v.pay]}`);
+        gateSync('close', { uid: s.uid, plate: s.plate, reason: 'lost' }); gatePushConfig(true);   // máy chủ bỏ xe khỏi bãi và khóa thẻ
         rebuildSessions(); renderAll(); toast(`Đã khóa thẻ ${s.uid}, thu ${money(pf + lf)}. Xe đã rời danh sách trong bãi.`);
         return null;
       } });
@@ -1930,7 +1931,7 @@
     const c = cards.find((x) => x.uid === uid); if (!c) return;
     const r = await askConfirm({ title: c.lost ? 'Bỏ báo mất thẻ' : 'Báo mất thẻ', text: c.lost ? `Thẻ ${uid} sẽ dùng lại được ở cổng.` : `Thẻ ${uid} sẽ bị từ chối ở cả 2 làn.`, okText: 'Đồng ý' });
     if (!r.ok) return;
-    c.lost = !c.lost; saveCards(); audit('Thẻ tháng', `${c.lost ? 'Báo mất' : 'Bỏ báo mất'} thẻ ${uid}`, c.lost ? 'Đang dùng' : 'Báo mất', c.lost ? 'Báo mất' : 'Đang dùng'); renderAll();
+    c.lost = !c.lost; saveCards(); audit('Thẻ tháng', `${c.lost ? 'Báo mất' : 'Bỏ báo mất'} thẻ ${uid}`, c.lost ? 'Đang dùng' : 'Báo mất', c.lost ? 'Báo mất' : 'Đang dùng'); renderAll(); gatePushConfig(true);
   }
   async function cardDelete(uid) {
     if (!needAdmin()) return;
@@ -2030,7 +2031,7 @@
         if (lane === 'out' && !prio) {
           const s = sessByKey(v.key); if (!s) return 'Chọn xe đang trong bãi để đóng lượt gửi';
           const fee = feeFor(s.tIn, rec.ts, s.monthly);
-          sessOps[keyOf(s)] = { tOut: rec.ts, how: 'manual', fee, pay: s.monthly ? 'monthly' : v.pay }; store.set('bgx_sessops', sessOps);
+          sessOps[keyOf(s)] = { tOut: rec.ts, how: 'manual', fee, pay: s.monthly ? 'monthly' : v.pay }; store.set('bgx_sessops', sessOps); dropGateParked(s);
           if (fee > 0) addTx({ kind: 'parking', amount: fee, pay: v.pay, ref: keyOf(s), ts: rec.ts });
           Object.assign(rec, { plate: s.plate, uid: s.uid, fee, pay: s.monthly ? 'monthly' : v.pay });
         } else if (lane === 'in' && !prio) {
@@ -2043,7 +2044,8 @@
         }
         const ml = store.get('bgx_manual', []); ml.unshift(rec); store.set('bgx_manual', ml);
         store.set('bgx_cmd', { lane, ts: rec.ts, by: rec.by });   // trang mô phỏng nghe lệnh này
-        gateSend(lane, 'open', { msg: `mo tay: ${rec.reason || ''}` });   // phần cứng thật (nếu đang nối MQTT)
+        gateSend(lane, 'open', { msg: `mo tay: ${rec.reason || ''}`, uid: rec.uid, plate: rec.plate });   // phần cứng thật (nếu đang nối MQTT)
+        if (rec.uid) gateSync(lane === 'out' ? 'close' : 'add', { uid: rec.uid, plate: rec.plate, reason: rec.reason, t_in: rec.ts });   // máy chủ cập nhật xe trong bãi
         audit('Mở barie bằng tay', `${lane === 'in' ? 'Làn vào' : 'Làn ra'}, lý do: ${MANUAL_REASON[v.reason]}${v.note ? ', ' + v.note : ''}`, '', rec.plate ? `${rec.plate}${rec.fee ? `, thu ${money(rec.fee)} ${PAY_TXT[rec.pay] || ''}` : ''}` : 'Không gắn lượt gửi');
         rebuildSessions(); renderAll(); toast(`Đã gửi lệnh mở barie ${lane === 'in' ? 'làn vào' : 'làn ra'}`); return null;
       } });
@@ -4399,7 +4401,7 @@
     };
     return {
       subscribe(t) { if (ws.readyState === 1) { ws.send(pkt(0x82, [pid >> 8, pid & 255, ...str(t), 0])); pid = (pid % 65535) + 1; } },
-      publish(t, payload) { if (ws.readyState === 1) ws.send(pkt(0x30, [...str(t), ...enc.encode(payload)])); },
+      publish(t, payload, retain) { if (ws.readyState === 1) ws.send(pkt(retain ? 0x31 : 0x30, [...str(t), ...enc.encode(payload)])); },
       close() { closed = true; clearInterval(ping); try { ws.send(new Uint8Array([0xE0, 0])); ws.close(); } catch (e) { /* bỏ qua */ } },
       get open() { return ws.readyState === 1; },
     };
@@ -4414,7 +4416,7 @@
     gate.status = 'connecting'; gate.err = ''; gateRender();
     const root = settings.gateRoot;
     gate.client = mqttConnect(settings.gateUrl, `web-${me ? me.user : 'x'}-${TAB_ID}`, {
-      connect: () => { gate.status = 'on'; gate.client.subscribe(`${root}/#`); store.set('bgx_gate_owner', { tab: TAB_ID, ts: nowT() }); audit('Máy giữ xe', `Kết nối phần cứng qua MQTT`, '', `${settings.gateUrl}, topic ${root}/#`); gateRender(); },
+      connect: () => { gate.status = 'on'; gate.client.subscribe(`${root}/#`); store.set('bgx_gate_owner', { tab: TAB_ID, ts: nowT() }); gatePushConfig(true); gateFlushOutbox(); audit('Máy giữ xe', `Kết nối phần cứng qua MQTT`, '', `${settings.gateUrl}, topic ${root}/#`); gateRender(); },
       message: (t, p) => gateOnMessage(t, p),
       error: (m) => { gate.status = 'error'; gate.err = m; gateRender(); },
       close: () => { if (gate.status === 'on') { gate.status = 'error'; gate.err = 'Mất kết nối broker'; gateRender(); } },
@@ -4426,9 +4428,10 @@
 
   function gateOnMessage(topic, payload) {
     const root = settings.gateRoot; if (!topic.startsWith(root + '/')) return;
+    const parts = topic.slice(root.length + 1).split('/');
+    if (parts[0] === 'config' || parts[0] === 'parked') return;   // tin do trang gửi máy chủ, không phải từ phần cứng
     gate.lastMsg = nowT();
     let d = {}; try { d = JSON.parse(payload); } catch (e) { return; }
-    const parts = topic.slice(root.length + 1).split('/');
     if (parts[0] === 'pillar' && parts[1] === 'status') { gate.pillar = { ...d, ts: nowT() }; gateRender(); return; }
     if (parts[0] !== 'lane' || !LANE_TXT[parts[1]]) return;
     const lane = parts[1], L = gate.lane[lane], leaf = parts[2];
@@ -4437,6 +4440,11 @@
     else if (leaf === 'cmd') {
       if (d.manual) { gateLog(lane, `Lệnh mở tay từ ${d.by || 'trang quản lý'}`); return; }
       const ok = d.action === 'open', code = d.code || (ok ? lane : 'deny');
+      if (code === 'out') {   // phí tính theo biểu giá của trang (giá lúc xe vào, phụ thu qua đêm), không lấy số máy chủ gửi
+        const p0 = (store.get('bgx_parked', null) || []).find((q) => q.uid === d.uid), tIn0 = d.t_in || (p0 && p0.tIn) || nowT();
+        const pc = cards.find((c) => c.uid === d.uid); d.monthly = pc ? cardValidAt(pc, tIn0) : !!d.monthly;   // thẻ có trên trang: theo trang
+        d.fee = feeFor(tIn0, nowT(), d.monthly);
+      }
       gate.lane[lane] = { state: ok ? 'open' : 'deny', uid: d.uid || L.uid, ts: nowT(), plate: d.plate || '', plateIn: d.plate_in || '', monthly: !!d.monthly, tIn: d.t_in || null, fee: d.fee, code, msg: d.msg || '', img: d.img || '', imgIn: d.img_in || '', conf: d.conf, ms: d.ms };
       gateLog(lane, `${ok ? 'MỞ' : 'TỪ CHỐI'}: ${d.msg || code}`);
       if (gateOwner()) gateRecord(lane, gate.lane[lane]);
@@ -4449,7 +4457,7 @@
     const ev = store.get('bgx_events', []), parked = store.get('bgx_parked', null) || [], ts = nowT();
     const monthly = x.monthly || cards.some((c) => c.uid === x.uid && cardValidAt(c, ts));
     const cam = x.conf != null ? { conf: x.conf, ms: x.ms } : {};
-    if (x.code === 'in') { ev.push({ type: 'in', uid: x.uid, plate: x.plate, monthly, ts, src: 'gate', img: x.img, ...cam }); if (!parked.some((p) => p.uid === x.uid)) parked.push({ uid: x.uid, plate: x.plate, monthly, tIn: x.tIn || ts, img: x.img, ...cam }); }
+    if (x.code === 'in') { ev.push({ type: 'in', uid: x.uid, plate: x.plate, monthly, ts, src: 'gate', img: x.img, ...cam }); const i0 = parked.findIndex((p) => p.uid === x.uid); if (i0 >= 0) parked.splice(i0, 1); parked.push({ uid: x.uid, plate: x.plate, monthly, tIn: x.tIn || ts, img: x.img, ...cam }); }
     else if (x.code === 'out') {
       const p = parked.find((q) => q.uid === x.uid), tIn = x.tIn || (p && p.tIn) || ts, fee = x.fee != null ? x.fee : feeFor(tIn, ts, monthly);
       ev.push({ type: 'out', uid: x.uid, plate: x.plate || (p && p.plate), monthly, tIn, ts, fee, pay: monthly ? 'monthly' : 'cash', src: 'gate', img: x.img, imgIn: x.imgIn || (p && p.img), ...cam });
@@ -4465,9 +4473,54 @@
   // lệnh từ trang (mở tay, giữ xe) gửi xuống ESP32
   function gateSend(lane, action, extra = {}) {
     if (!gate.client || gate.status !== 'on') return false;
-    gate.client.publish(`${settings.gateRoot}/lane/${lane}/cmd`, JSON.stringify({ action, manual: action === 'open', sound: action === 'open' ? 'moi_qua' : 'gap_bao_ve', msg: extra.msg || (action === 'open' ? 'mo tay tu trang quan ly' : 'giu xe'), by: me ? me.name : '' }));
+    gate.client.publish(`${settings.gateRoot}/lane/${lane}/cmd`, JSON.stringify({ action, manual: action === 'open', sound: action === 'open' ? 'moi_qua' : 'gap_bao_ve', msg: extra.msg || (action === 'open' ? 'mo tay tu trang quan ly' : 'giu xe'), uid: extra.uid || '', plate: extra.plate || '', by: me ? me.name : '' }));
     gateLog(lane, `Gửi lệnh ${action === 'open' ? 'mở barie' : 'giữ xe'} xuống ESP32`); return true;
   }
+  // báo máy chủ khi trang tự đóng lượt (mở tay làn ra, khách mất thẻ) hoặc tạo lượt không thẻ (mở tay làn vào),
+  // để danh sách xe trong bãi ở máy chủ khớp với trang: topic {gốc}/parked/close và {gốc}/parked/add.
+  // Chưa nối broker thì xếp vào hàng đợi bgx_gate_outbox, gửi khi nối lại.
+  function gateSync(kind, data) {
+    const msg = { kind, ...data, by: me ? me.name : '', ts: nowT() };
+    if (!gate.client || gate.status !== 'on') { const q = store.get('bgx_gate_outbox', []); q.push(msg); store.set('bgx_gate_outbox', q.slice(-200)); return false; }
+    const { kind: _k, ...body } = msg;
+    gate.client.publish(`${settings.gateRoot}/parked/${kind}`, JSON.stringify(body));
+    gateLog(kind === 'close' ? 'out' : 'in', `Báo máy chủ ${kind === 'close' ? 'đóng lượt' : 'tạo lượt không thẻ'} ${data.plate || data.uid}`); return true;
+  }
+  function gateFlushOutbox() {
+    const q = store.get('bgx_gate_outbox', []); if (!q.length || !gate.client || gate.status !== 'on') return;
+    store.set('bgx_gate_outbox', []);
+    q.forEach(({ kind, ...body }) => gate.client.publish(`${settings.gateRoot}/parked/${kind}`, JSON.stringify(body)));
+    gateLog('in', `Gửi ${q.length} thay đổi xe trong bãi làm lúc chưa nối máy chủ`);
+  }
+  // bỏ thẻ khỏi danh sách xe trong bãi do phần cứng/mô phỏng ghi (bgx_parked) khi trang tự đóng lượt,
+  // để lần sau thẻ đó vào lại thì xe hiện đúng
+  function dropGateParked(s) {
+    const pk = store.get('bgx_parked', null); if (!pk) return;
+    const i = pk.findIndex((q) => q.uid === s.uid); if (i >= 0) { pk.splice(i, 1); store.set('bgx_parked', pk); }
+  }
+  // trang là nơi quản lý sức chứa, thẻ tháng, thẻ báo mất và xe cần chú ý: gửi cho máy chủ bằng bản tin giữ lại
+  // {gốc}/config, gửi lại khi nối broker và khi nội dung đổi (kiểm mỗi 5 giây). Đọc lại từ localStorage để thay đổi
+  // làm ở thẻ trình duyệt khác cũng được gửi; chỉ thẻ đang ghi dữ liệu phần cứng gửi, để 2 thẻ không ghi đè nhau.
+  // Không gửi lên broker công cộng: danh sách thẻ và biển số ai cũng đọc được ở đó.
+  const PUBLIC_BROKER = /hivemq\.com|emqx\.io|mosquitto\.org|eclipseprojects\.io/i;
+  let gateCfgSent = '';
+  function gatePushConfig(force) {
+    if (!gate.client || gate.status !== 'on' || PUBLIC_BROKER.test(settings.gateUrl) || !gateOwner()) return;
+    const t = nowT(), cs = store.get('bgx_cards', []) || [], lk = store.get('bgx_locked', []) || [], wl = store.get('bgx_watch', []) || [];
+    const curUids = new Set(cs.map((c) => c.uid));
+    const cfg = {
+      cap: settings.cap,
+      monthly: cs.filter((c) => cardValidAt(c, t)).map((c) => c.uid),
+      // thẻ tháng đang báo mất, cộng thẻ đã mất không còn trong danh sách thẻ tháng (thẻ vãng lai, UID cũ đã thay thẻ mới);
+      // thẻ tháng đã "Bỏ báo mất" thì không còn bị khóa
+      locked: [...new Set([...cs.filter((c) => c.lost).map((c) => c.uid), ...lk.map((l) => l.uid).filter((u) => !curUids.has(u))])],
+      // chỉ xe báo mất cắp, cấm gửi bị giữ ở làn ra; nợ phí và lý do khác trang tự nhắc
+      watch: wl.filter((w) => w.reason === 'stolen' || w.reason === 'banned').map((w) => ({ plate: w.plate, reason: w.reason })),
+    };
+    const s = JSON.stringify(cfg); if (!force && s === gateCfgSent) return;
+    gateCfgSent = s; gate.client.publish(`${settings.gateRoot}/config`, JSON.stringify({ ...cfg, by: me ? me.name : '', ts: t }), true);
+  }
+  setInterval(() => gatePushConfig(false), 5000);
 
   // ---------- lượt gần nhất của mỗi làn (từ phần cứng, mô phỏng, hoặc thử nhanh) ----------
   const LANE_OF = { in: 'in', deny_full: 'in', ocr_fail: 'in', out: 'out', alert: 'out' };
@@ -4482,7 +4535,7 @@
     if (e.type === 'ocr_fail') return { state: 'deny', code: 'ocr_fail', uid: e.uid, plate: e.plate, ts: e.ts };
     return { state: 'deny', code: e.code || 'deny', uid: e.uid, ts: e.ts, msg: e.msg };
   }
-  const CODE_TXT = { in: 'Mời xe vào', out: 'Mời xe ra', full: 'Bãi đầy, từ chối', ocr_fail: 'Không đọc được biển số', mismatch: 'Biển số không khớp thẻ, giữ xe', dup: 'Thẻ đang có xe trong bãi', dup_plate: 'Biển số đã có trong bãi', no_entry: 'Thẻ không có lượt vào', timeout: 'Máy chủ xử lý quá lâu, chưa ghi lượt', deny: 'Từ chối' };
+  const CODE_TXT = { in: 'Mời xe vào', out: 'Mời xe ra', full: 'Bãi đầy, từ chối', ocr_fail: 'Không đọc được biển số', mismatch: 'Biển số không khớp thẻ, giữ xe', dup: 'Thẻ đang có xe trong bãi', dup_plate: 'Biển số đã có trong bãi', no_entry: 'Thẻ không có lượt vào', timeout: 'Máy chủ xử lý quá lâu, chưa ghi lượt', watch: 'Xe trong danh sách cần chú ý, giữ xe', locked: 'Thẻ đã báo mất, bị khóa', deny: 'Từ chối' };
 
   // ---------- giao diện ----------
   function gateSource() {
