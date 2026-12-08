@@ -4482,7 +4482,7 @@
     if (e.type === 'ocr_fail') return { state: 'deny', code: 'ocr_fail', uid: e.uid, plate: e.plate, ts: e.ts };
     return { state: 'deny', code: e.code || 'deny', uid: e.uid, ts: e.ts, msg: e.msg };
   }
-  const CODE_TXT = { in: 'Mời xe vào', out: 'Mời xe ra', full: 'Bãi đầy, từ chối', ocr_fail: 'Không đọc được biển số', mismatch: 'Biển số không khớp thẻ, giữ xe', dup: 'Thẻ đang có xe trong bãi', dup_plate: 'Biển số đã có trong bãi', no_entry: 'Thẻ không có lượt vào', deny: 'Từ chối' };
+  const CODE_TXT = { in: 'Mời xe vào', out: 'Mời xe ra', full: 'Bãi đầy, từ chối', ocr_fail: 'Không đọc được biển số', mismatch: 'Biển số không khớp thẻ, giữ xe', dup: 'Thẻ đang có xe trong bãi', dup_plate: 'Biển số đã có trong bãi', no_entry: 'Thẻ không có lượt vào', timeout: 'Máy chủ xử lý quá lâu, chưa ghi lượt', deny: 'Từ chối' };
 
   // ---------- giao diện ----------
   function gateSource() {

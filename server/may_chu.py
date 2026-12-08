@@ -22,6 +22,7 @@ Biến môi trường (đều có mặc định):
     CAM_IN=http://cam-vao.local/capture  CAM_OUT=http://cam-ra.local/capture
     OCR=easyocr | tesseract     SUC_CHUA=20     SAI_KHAC=1 (số ký tự được phép lệch khi so biển lúc ra)
     GIA_LAP_CAMERA=1 (biển số ngẫu nhiên, không cần camera)
+    HAN_CHOT_MS=4300 (xử lý lâu hơn thì không ghi lượt, gửi deny mã "timeout"; ESP32 chỉ chờ 5000 ms)
 Gõ khi đang chạy:  i = xe trong bãi | x <thẻ> = xoá 1 thẻ khỏi bãi | q = thoát
 """
 import json
@@ -53,6 +54,9 @@ MAX_DIFF = int(os.environ.get("SAI_KHAC", "1"))
 FAKE_CAM = os.environ.get("GIA_LAP_CAMERA", "0") == "1"
 FEE_BASE, FEE_STEP = 3000, 2000                  # 3.000 đ cho 4 giờ đầu, thêm 2.000 đ mỗi 2 giờ (giống trang quản lý)
 PRECAPTURE_MAX_AGE = 4.0                         # ảnh chụp sẵn lúc xe tới chỉ dùng nếu chưa quá 4 s
+# ESP32 chỉ chờ 5 s. Nhận dạng xong sau mốc này thì lệnh có thể đến khi ESP32 đã thôi chờ: không ghi lượt
+# (để bãi không có "xe ma" mà barie vẫn đóng), chỉ báo hệ thống bận.
+HARD_LIMIT = int(os.environ.get("HAN_CHOT_MS", "4300")) / 1000
 DATA_DIR = os.path.join(HERE, "du_lieu")
 IMG_DIR = os.path.join(HERE, "anh")
 PARKED_FILE = os.path.join(DATA_DIR, "trong_bai.json")
@@ -208,6 +212,12 @@ def handle_card(client, lane, data):
         img = save_image(lane, uid, r.get("jpeg"))
         reads = ", ".join(x["plate"] or f"?({x['raw'][:20]})" for x in r.get("reads", []))
         log(lane, f"biển số: {r['plate'] or 'KHÔNG ĐỌC ĐƯỢC'}  tin cậy {r['conf']:.2f}  {r['ms']} ms  [{reads}]")
+        spent = time.time() - t0
+        if spent > HARD_LIMIT:
+            log(lane, f"xử lý mất {int(spent * 1000)} ms, quá hạn {int(HARD_LIMIT * 1000)} ms: KHÔNG ghi lượt, báo hệ thống bận")
+            send(client, lane, "deny", "loi_ket_noi", f"qua han xu ly {int(spent * 1000)} ms",
+                 {"uid": uid, "code": "timeout", "img": img, "plate": r["plate"] or "", "conf": r["conf"], "ms": r["ms"]})
+            return
         action, sound, msg, info = decide_entry(uid, r, img) if lane == "in" else decide_exit(uid, r, img)
         send(client, lane, action, sound, f"{msg} | xu ly {int((time.time() - t0) * 1000)} ms", info)
     finally:

@@ -7,10 +7,10 @@ sys.path.insert(0,_os.path.dirname(_os.path.abspath(__file__))); from anh_bien_s
 import paho.mqtt.client as m, numpy as np, cv2
 ROOT='e2e-da2'; SRV=_os.path.join(REPO, 'server')
 shutil.rmtree(SRV+'/du_lieu',ignore_errors=True); shutil.rmtree(SRV+'/anh',ignore_errors=True)
-cur={'in':None,'out':None}
+cur={'in':None,'out':None}; slow={'s':0.0}   # slow: camera giả trả ảnh chậm (giây)
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
-        j=cur[self.path.strip('/').split('/')[0]]
+        j=cur[self.path.strip('/').split('/')[0]]; time.sleep(slow['s'])
         self.send_response(200); self.send_header('Content-Type','image/jpeg'); self.end_headers(); self.wfile.write(j)
     def log_message(self,*a): pass
 threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1',8181),H).serve_forever,daemon=True).start()
@@ -45,6 +45,12 @@ pk=json.load(open(SRV+'/du_lieu/trong_bai.json')); ok('Lưu trạng thái bãi x
 srv.kill(); time.sleep(0.5)
 srv=subprocess.Popen([__import__('sys').executable,SRV+'/may_chu.py'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,env=env); time.sleep(3)
 d,_=card('out','AA:02',jB); ok('Khởi động lại máy chủ vẫn nhớ xe B, cho B ra',d and d['code']=='out',d and d.get('msg'))
+srv.kill(); time.sleep(0.5)
+# quá hạn: nhận dạng xong sau HAN_CHOT_MS thì không ghi lượt (ESP32 đã thôi chờ), chỉ báo bận
+srv=subprocess.Popen([__import__('sys').executable,SRV+'/may_chu.py'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,env={**env,'HAN_CHOT_MS':'300'}); time.sleep(3)
+slow['s']=0.6; d,_=card('in','AA:05',jA); slow['s']=0.0
+pk=json.load(open(SRV+'/du_lieu/trong_bai.json'))
+ok('Xử lý quá hạn -> từ chối mã timeout, loa "hệ thống bận", KHÔNG ghi xe vào bãi',d and d['action']=='deny' and d['code']=='timeout' and d['sound']=='loi_ket_noi' and 'AA:05' not in pk,(d and d.get('msg'),list(pk)))
 srv.kill()
 print(''.join(lines[-14:]))
 print(f'{sum(res)}/{len(res)} đạt')

@@ -267,14 +267,22 @@ def doc_chu(crop, ocr="easyocr"):
 
 
 # ===================== GHÉP LẠI =====================
-def nhan_dang_anh(img, ocr="easyocr", luu_vung=None):
-    """Ảnh BGR -> dict(plate, conf, raw). plate = None nếu không đọc được."""
+_ocr_ms = [600.0]   # ước lượng thời gian đọc 1 vùng biển (ms), cập nhật sau mỗi lần đọc
+
+
+def nhan_dang_anh(img, ocr="easyocr", luu_vung=None, het_han=None):
+    """Ảnh BGR -> dict(plate, conf, raw). plate = None nếu không đọc được.
+    het_han: thời điểm (theo time.time()) phải xong; không bắt đầu đọc vùng biển mới nếu ước lượng là không kịp."""
     vung = tim_vung_bien(img)
     if not vung:                                  # không thấy khung biển: thử đọc cả ảnh (biển chiếm gần hết khung)
         vung = [(img, 0.1)]
     best = {"plate": None, "conf": 0.0, "raw": ""}
     for crop, score in vung:
+        if het_han and time.time() + _ocr_ms[0] / 1000 > het_han:
+            break
+        t = time.time()
         raw, conf = doc_chu(crop, ocr)
+        _ocr_ms[0] = 0.7 * _ocr_ms[0] + 0.3 * (time.time() - t) * 1000
         plate = chuan_hoa(raw)
         if plate and (best["plate"] is None or conf > best["conf"]):
             best = {"plate": plate, "conf": round(conf, 3), "raw": raw}
@@ -299,7 +307,7 @@ def nhan_dang_camera(url, ocr="easyocr", so_lan=3, anh_co_san=None, han_ms=3000)
         except Exception as e:
             reads.append({"plate": None, "conf": 0, "raw": f"lỗi chụp: {e}"})
             continue
-        r = nhan_dang_anh(giai_ma(jpeg), ocr)
+        r = nhan_dang_anh(giai_ma(jpeg), ocr, het_han=t0 + han_ms / 1000)   # hạn kiểm cả trước mỗi vùng biển
         reads.append(r)
         if r["plate"] and (jpeg_tot is None or r["conf"] >= max((x["conf"] for x in reads if x["plate"]), default=0)):
             jpeg_tot = jpeg

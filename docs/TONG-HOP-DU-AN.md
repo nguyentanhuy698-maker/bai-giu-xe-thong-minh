@@ -105,7 +105,7 @@ bai-giu-xe-thong-minh/
   - `lane/{in|out}/cmd`: máy chủ hoặc trang quản lý (mở tay) gửi xuống.
   - `pillar/status`: nhịp tim của ESP32.
 - **Mã âm thanh** gửi kèm lệnh: `moi_qua`, `bai_day`, `gap_bao_ve`, `khong_khop`, `loi_ket_noi`. Tương ứng 5 file `0001.mp3`–`0005.mp3` trong thư mục `mp3/` trên thẻ microSD.
-- **Mã kết quả** (`code`) trong lệnh: `in`, `out`, `full`, `dup`, `dup_plate`, `ocr_fail`, `no_entry`, `mismatch`.
+- **Mã kết quả** (`code`) trong lệnh: `in`, `out`, `full`, `dup`, `dup_plate`, `ocr_fail`, `no_entry`, `mismatch`, `timeout` (máy chủ xử lý quá `HAN_CHOT_MS` = 4,3 s: không ghi lượt, loa báo hệ thống bận).
 
 ### Nối chân ESP32 DevKit V1
 

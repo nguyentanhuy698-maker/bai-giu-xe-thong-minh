@@ -50,13 +50,14 @@ $env:GIA_LAP_CAMERA="1"; python server/may_chu.py
 | `SUC_CHUA` | `20` | Số xe tối đa trong bãi |
 | `SAI_KHAC` | `1` | Lúc ra, biển đọc được được phép lệch bao nhiêu ký tự so với lúc vào (0 = phải khớp hoàn toàn) |
 | `GIA_LAP_CAMERA` | `0` | `1` = biển số ngẫu nhiên, không cần camera |
+| `HAN_CHOT_MS` | `4300` | Xử lý một lượt lâu hơn mốc này thì **không ghi lượt**, gửi `deny` mã `timeout` và âm `loi_ket_noi`. ESP32 chỉ chờ 5000 ms: lệnh đến muộn hơn sẽ bị bỏ qua, nếu vẫn ghi lượt thì bãi có "xe ma" mà barie vẫn đóng |
 
 Gõ khi máy chủ đang chạy: `i` xem xe trong bãi, `x <mã thẻ>` xoá một thẻ khỏi bãi (khi bảo vệ đã xử lý tay), `q` thoát.
 
 ## Cách nhận dạng
 
 1. IR "xe tới" báo lên thì máy chủ **chụp sẵn** 1 ảnh, để lúc quẹt thẻ đỡ chờ. Ảnh chụp sẵn chỉ dùng 1 lần và chỉ trong 4 giây.
-2. Khi quẹt thẻ, máy chủ chụp thêm nếu cần, **tối đa 3 ảnh trong 3 giây**. Nó dừng sớm khi 2 ảnh đọc ra cùng biển số hoặc 1 ảnh đọc rất chắc. Kết quả là biển số được nhiều ảnh đọc ra nhất. Cả lượt luôn xong trước 5 giây ESP32 chờ.
+2. Khi quẹt thẻ, máy chủ chụp thêm nếu cần, **tối đa 3 ảnh trong 3 giây**. Nó dừng sớm khi 2 ảnh đọc ra cùng biển số hoặc 1 ảnh đọc rất chắc. Kết quả là biển số được nhiều ảnh đọc ra nhất. Hạn 3 giây được kiểm cả trước mỗi lần chụp lẫn trước mỗi vùng biển cần đọc. Nếu vẫn quá `HAN_CHOT_MS` (4,3 s) thì máy chủ không ghi lượt mà báo hệ thống bận, để không lệch với ESP32 (chỉ chờ 5 s).
 3. **Tìm vùng biển số.** Máy chủ tìm hình chữ nhật nền sáng có tỉ lệ của biển xe máy (khoảng 1,1–1,8), có phần mực chữ hợp lý, rồi nắn thẳng phối cảnh. Nếu có mô hình YOLO tự huấn luyện ở `server/models/bien_so.pt` (cài thêm `ultralytics`) thì dùng YOLO thay cho bước này.
 4. **Làm rõ ảnh.** Phóng ảnh lên cao 220 px, tăng tương phản, xoá khung viền biển, tách thành 2 dòng.
 5. **Đọc chữ.** Dùng EasyOCR. Sau đó sửa những ký tự dễ nhầm theo vị trí: ở chỗ phải là số thì O→0, B→8, S→5; ở chỗ phải là chữ thì 8→B. Cuối cùng kiểm tra đúng dạng `59-X1 123.45`, `59-X1 1234` hoặc `59-AB 123.45`.
