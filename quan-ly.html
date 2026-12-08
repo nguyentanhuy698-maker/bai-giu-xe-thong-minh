@@ -922,6 +922,10 @@
     }
     let h = 2166136261; for (const c of txt) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return 'f' + h.toString(16);
   }
+  // Ngày vào làm và ngày hết hợp đồng mẫu được viết theo mốc 03/12/2026. Dời theo ngày mở trang lần đầu
+  // để hồ sơ luôn có người "sắp hết hạn", người mới vào làm…, kể cả khi demo vào năm sau.
+  const SEED_REF = parseISO('2026-12-03');
+  const seedShift = (v) => (v ? isoDate(parseISO(v) + Math.round((startOfDay(nowT()) - SEED_REF) / DAY) * DAY) : v);
   // hồ sơ nhân sự theo bảng "Thông tin nhân sự – Bãi giữ xe thông minh"
   const SEED_PROFILES = [
     ['NV001', 'Nguyễn Tấn Huy', 'admin', 'nguyentanhuy', '0907135246', '2024-03-01', 'official', '', 'month', 9000000, '2005-04-16', 'Nam', 'huy.nt@baixe.example', '45 Võ Văn Ngân, P. Thủ Đức, TP.HCM', '079205316204', 'Vietcombank', '1023456789', 'Nguyễn Văn Hùng (bố)', '0903111222', 'Quản lý chính; duyệt đơn, chốt lương, cài đặt giá'],
@@ -933,7 +937,7 @@
     ['NV007', 'Nguyễn Hoàng Quân', 'staff', 'nguyenhoangquan', '0388246135', '2026-10-20', 'parttime', '2027-04-19', 'hour', 28000, '2004-01-30', 'Nam', 'quan.nh@baixe.example', '17 Hoàng Diệu 2, P. Linh Xuân, TP.HCM', '079204851376', 'VPBank', '208765432', 'Nguyễn Thị Thu (mẹ)', '0389667788', 'Người dự phòng, thay ca khi có người nghỉ'],
     ['NV008', 'Nguyễn Tấn An', 'staff', 'nguyentanan', '0909556677', '2026-11-01', 'parttime', '2027-04-30', 'hour', 28000, '2002-06-18', 'Nam', 'an.nt@baixe.example', '33 Phạm Văn Đồng, P. Hiệp Bình, TP.HCM', '079202263058', 'Agribank', '6380205123456', 'Nguyễn Thị Thảo (chị)', '0908998877', 'Mới vào, đang kèm ca sáng'],
   ].map(([code, name, position, user, phone, startDate, contract, contractEnd, payType, rate, dob, gender, email, address, cccd, bankName, bankAcc, emName, emPhone, note]) =>
-    ({ code, name, position, user, phone, startDate, contract, contractEnd, payType, rate, dob, gender, email, address, cccd, bankName, bankAcc, emName, emPhone, note, photo: '', status: 'active', leftDate: '' }));
+    ({ code, name, position, user, phone, startDate: seedShift(startDate), contract, contractEnd: seedShift(contractEnd), payType, rate, dob, gender, email, address, cccd, bankName, bankAcc, emName, emPhone, note, photo: '', status: 'active', leftDate: '' }));
   const CONTRACT_TXT = { official: 'Chính thức', seasonal: 'Thời vụ', parttime: 'Bán thời gian' };
   const POS_TXT = { admin: 'Quản lý', staff: 'Nhân viên trực' };
   const STATUS_TXT = { active: 'Đang làm', paused: 'Tạm nghỉ', left: 'Đã nghỉ việc' };

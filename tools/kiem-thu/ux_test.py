@@ -53,7 +53,10 @@ async def main():
     ok('Màn hình chốt: gõ vài số biển là thấy xe, bấm Khách mất thẻ ngay tại chỗ', bvis and not mvis and resN >= 1 and 'mất thẻ' in lt.lower(), (digits, resN, lt))
     await pg.click('#booth [data-act=manual][data-lane=in]'); await pg.wait_for_timeout(400); mt = await pg.inner_text('#gTitle'); await pg.click('#gCancel')
     ok('Nút lớn Mở barie vào hoạt động', 'barie' in mt.lower(), mt)
-    ok('Nút Kết ca không nổi khi chưa gần hết ca', not csoon, csoon)
+    # ca đổi lúc 6, 14, 22 giờ; nút chỉ nổi khi còn ≤ 30 phút là hết ca, nên kết quả mong đợi tùy giờ chạy bài
+    lt_ = __import__('time').localtime(); phut = lt_.tm_hour * 60 + lt_.tm_min
+    gan_het = min((b - phut - 1) % 1440 + 1 for b in (360, 840, 1320)) <= 30   # đúng phút đổi ca: ca mới còn 480 phút
+    ok('Nút Kết ca chỉ nổi khi còn ≤ 30 phút là hết ca', csoon == gan_het, (csoon, 'gần hết ca' if gan_het else 'chưa gần hết ca'))
     # gần hết ca: chỉnh đồng hồ đến 20 phút trước khi hết ca đang mở
     await pg.evaluate("""(() => { const o=JSON.parse(localStorage.bgx_shift_open); const end=o.day0+(o.k+1)*8*3600000; const real=performance.timeOrigin+performance.now(); localStorage.__off=String(end-20*60000-real); })()""")
     await pg.evaluate("location.hash='#trong-bai'"); await pg.wait_for_timeout(300); await pg.evaluate("location.hash='#tong-quan'"); await pg.wait_for_timeout(800)
