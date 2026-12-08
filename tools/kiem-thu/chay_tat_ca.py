@@ -26,9 +26,14 @@ TESTS = [  # (file, nội dung)
     ('may_giu_xe_anh_that.py', 'Trang quản lý hiện ảnh thật từ máy chủ (cần Tesseract)'),
     ('do_nhan_dang.py', 'Đo nhận dạng trên 40 ảnh biển số tổng hợp (cần Tesseract)'),
 ]
+# Windows tiếng Việt dùng bảng mã cp1258 khi xuất ra file/ống: không có đủ chữ dựng sẵn (ả, ủ…) nên print() sập.
+for _s in (sys.stdout, sys.stderr):
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="replace")
+ENV = {**os.environ, 'PYTHONIOENCODING': 'utf-8', 'PYTHONUTF8': '1'}   # tiến trình con cũng in UTF-8
 only = sys.argv[1:]
-procs = [subprocess.Popen([sys.executable, '-m', 'http.server', '8771'], cwd=REPO, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL),
-         subprocess.Popen([sys.executable, str(HERE / 'broker_thu.py')], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)]
+procs = [subprocess.Popen([sys.executable, '-m', 'http.server', '8771'], cwd=REPO, env=ENV, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL),
+         subprocess.Popen([sys.executable, str(HERE / 'broker_thu.py')], env=ENV, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)]
 time.sleep(3)
 tong = []
 try:
@@ -36,7 +41,7 @@ try:
         if only and not any(o in f for o in only):
             continue
         print(f'== {f}: {mo_ta}', flush=True)
-        r = subprocess.run([sys.executable, str(HERE / f)], cwd=HERE, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=600)
+        r = subprocess.run([sys.executable, str(HERE / f)], cwd=HERE, env=ENV, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=600)
         out = r.stdout + r.stderr
         for l in out.splitlines():
             if l.startswith('LỖI'):

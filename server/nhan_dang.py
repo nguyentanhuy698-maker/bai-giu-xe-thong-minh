@@ -340,4 +340,9 @@ def main():
 
 
 if __name__ == "__main__":
+    import sys
+    # Windows tiếng Việt dùng bảng mã cp1258 khi xuất ra file/ống: không có đủ chữ dựng sẵn (ả, ủ…) nên print() sập.
+    for _s in (sys.stdout, sys.stderr):
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8", errors="replace")
     main()

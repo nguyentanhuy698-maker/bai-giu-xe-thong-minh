@@ -33,6 +33,11 @@ import time
 
 import paho.mqtt.client as mqtt
 
+# Windows tiếng Việt dùng bảng mã cp1258 khi xuất ra file/ống: không có đủ chữ dựng sẵn (ả, ủ…) nên print() sập.
+for _s in (sys.stdout, sys.stderr):
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="replace")
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 sys.path.insert(0, HERE)

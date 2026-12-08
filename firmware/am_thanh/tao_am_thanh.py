@@ -10,7 +10,14 @@ Kết quả nằm trong thư mục sd/mp3/. Chép nguyên thư mục mp3 vào th
 Số thứ tự phải khớp bảng SOUNDS trong tru_dieu_khien.ino.
 """
 import os
+import sys
+
 from gtts import gTTS
+
+# Windows tiếng Việt dùng bảng mã cp1258 khi xuất ra file/ống: không có đủ chữ dựng sẵn (ả, ủ…) nên print() sập.
+for _s in (sys.stdout, sys.stderr):
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="replace")
 
 CAU_LOA = [
     (1, "moi_qua", "Mời qua"),

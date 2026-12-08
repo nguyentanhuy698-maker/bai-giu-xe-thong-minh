@@ -7,6 +7,11 @@
 """
 import sys, time, urllib.request, pathlib
 
+# Windows tiếng Việt dùng bảng mã cp1258 khi xuất ra file/ống: không có đủ chữ dựng sẵn (ả, ủ…) nên print() sập.
+for _s in (sys.stdout, sys.stderr):
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="replace")
+
 hosts = sys.argv[1:] or ["cam-vao.local", "cam-ra.local"]
 LAN = urllib.request.build_opener(urllib.request.ProxyHandler({}))   # không đi qua proxy hệ thống
 out = pathlib.Path("anh_thu"); out.mkdir(exist_ok=True)
