@@ -4,7 +4,8 @@ SHOTS = _os.path.join(_os.path.dirname(__file__), 'anh_chup'); _os.makedirs(SHOT
 CHROME = _os.environ.get('CHROME') or None                    # None: dùng Chromium của Playwright
 import cv2, numpy as np, random, math, sys
 from PIL import Image, ImageDraw, ImageFont
-F='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+F=next((p for p in ('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 'C:/Windows/Fonts/DejaVuSans-Bold.ttf',
+                   'C:/Windows/Fonts/arialbd.ttf', '/Library/Fonts/Arial Bold.ttf') if _os.path.exists(p)), 'DejaVuSans-Bold.ttf')
 L="ABCDEFGHKLMNPSTUVXYZ"
 def rplate(): return f"{random.randint(50,59)}-{random.choice(L)}{random.randint(1,9)}", f"{random.randint(100,999)}.{random.randint(0,99):02d}"
 def plate_img(l1,l2):
