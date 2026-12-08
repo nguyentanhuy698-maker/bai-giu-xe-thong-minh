@@ -9,6 +9,7 @@ Chạy:   python tools/kiem-thu/chay_tat_ca.py            # tất cả
         python tools/kiem-thu/chay_tat_ca.py gate_test  # một bài
 
 Script tự bật web server cổng 8771 (phục vụ thư mục repo) và broker MQTT thử (1883, websocket 8090).
+Máy đã có Mosquitto chạy ở 1883 (dịch vụ Windows) thì dùng luôn broker đó, websocket 8090 bắc cầu sang.
 Ảnh chụp màn hình lưu ở tools/kiem-thu/anh_chup/.
 """
 import os, sys, subprocess, time, pathlib, re
@@ -54,6 +55,9 @@ try:
         else:
             tong.append((f, 0, 1)); print('   không chạy hết, 30 dòng cuối:\n' + '\n'.join(out.splitlines()[-30:]))
 finally:
-    for p in procs:
-        p.terminate()
+    for p in procs:   # dừng cả tiến trình con (mosquitto cầu nối do broker_thu.py bật)
+        if os.name == 'nt':
+            subprocess.run(['taskkill', '/T', '/F', '/PID', str(p.pid)], capture_output=True)
+        else:
+            p.terminate()
 print('\nTỔNG: ' + ', '.join(f'{f} {a}/{b}' for f, a, b in tong))
