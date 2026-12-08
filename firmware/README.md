@@ -106,7 +106,7 @@ Cả hai bản đặt `mqtt.setBufferSize(512)`: lệnh của server kèm biển
 | RC522 báo `0x00` / `0xFF` | Sai chân SS, thiếu dây MISO, cấp 5 V làm hỏng module |
 | Chỉ 1 trong 2 RC522 đọc được | Hai module cùng chân SS, hoặc dây SPI quá dài (giữ dưới 20 cm) |
 | `DFPlayer: KHONG THAY` | Thẻ nhớ không phải FAT32, đảo dây TX/RX, thiếu điện trở 1 kΩ |
-| `Ket noi MQTT ... loi -2` | Sai IP laptop, Mosquitto chưa chạy, tường lửa chặn cổng 1883 |
+| `Ket noi MQTT ... loi -2` | Sai IP laptop, Mosquitto chưa chạy, tường lửa chặn cổng 1883. Mỗi lần thử nối lại chặn vòng lặp tối đa 1,5 s (`MQTT_CONNECT_TIMEOUT_MS`), cách nhau 5 s. Không thử lúc servo đang quay, đang chờ máy chủ hoặc sắp hạ cần; hoãn tối đa 30 s (IR kẹt cũng không làm mất kết nối luôn) |
 | Quẹt thẻ, chờ 5 s rồi "He thong dang ban" | `server/may_chu.py` chưa chạy hoặc khác `TOPIC_ROOT` |
 | Máy chủ báo "KHÔNG ĐỌC ĐƯỢC" biển số | Xem ảnh trong `server/anh/`; chỉnh đèn, lấy nét camera; mẹo ở `server/README.md` |
 | Nạp code báo `Failed to connect to ESP32` | Giữ nút BOOT trên ESP32 lúc IDE bắt đầu nạp |

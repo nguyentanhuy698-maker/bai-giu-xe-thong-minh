@@ -62,6 +62,9 @@ const uint32_t RFID_POLL_MS = 60;              // mỗi đầu đọc được h
 const uint32_t SAME_CARD_MS = 3000;            // thẻ để yên trên đầu đọc: không tính là quẹt lần nữa
 const uint32_t ARRIVE_DEBOUNCE_MS = 200;
 const uint32_t HEARTBEAT_MS = 5000;
+const uint32_t MQTT_RETRY_MS = 5000;           // thử nối lại broker mỗi 5 s
+const uint32_t MQTT_CONNECT_TIMEOUT_MS = 1500; // mạng LAN, đã tắt tiết kiệm điện Wi-Fi: 1,5 s là đủ; mặc định của core là 3 s
+const uint32_t MQTT_DEFER_MAX_MS = 30000;      // hoãn nối lại khi làn đang bận, nhưng không quá 30 s
 const uint8_t DF_VOLUME = 25;                  // 0..30
 
 // Âm thanh: thẻ nhớ microSD có thư mục /mp3 chứa 0001.mp3 ... 0005.mp3 (tạo bằng tools/tao_am_thanh.py)
@@ -296,11 +299,18 @@ void updateLane(Lane& L) {
 }
 
 // ===================== MẠNG =====================
+bool laneBusy(const Lane& L) {
+  return L.state == WAIT_SERVER || L.state == CLOSE_DELAY || L.state == CLOSING || L.angle != L.target;
+}
+
 void ensureNetwork() {
 #if !OFFLINE_DEMO
   if (WiFi.status() != WL_CONNECTED) return;          // WiFi tự kết nối lại ở nền
   if (mqtt.connected()) { mqtt.loop(); return; }
-  if (millis() - lastReconnect < 3000) return;          // thử lại mỗi 3 s, không chặn 2 làn
+  if (millis() - lastReconnect < MQTT_RETRY_MS) return;
+  // mqtt.connect() chặn vòng lặp tới MQTT_CONNECT_TIMEOUT_MS: không thử lúc servo đang quay, đang chờ máy chủ
+  // hoặc sắp hạ cần (cần theo dõi IR an toàn). Barie mở chờ xe, IR kẹt... thì vẫn thử; hoãn tối đa 30 s.
+  if ((laneBusy(lanes[0]) || laneBusy(lanes[1])) && millis() - lastReconnect < MQTT_DEFER_MAX_MS) return;
   lastReconnect = millis();
   String id = "pillar-" + String((uint32_t)ESP.getEfuseMac(), HEX);
   Serial.printf("Ket noi MQTT %s:%u ... ", MQTT_HOST, MQTT_PORT);
@@ -414,8 +424,13 @@ void setup() {
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_SSID, WIFI_PASS);           // không chờ: 2 làn vẫn chạy trong lúc kết nối
   WiFi.setAutoReconnect(true);
+  WiFi.setSleep(false);                       // tắt tiết kiệm điện: bắt tay TCP với broker nhanh, ổn định hơn
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
   mqtt.setBufferSize(512);                    // lệnh từ server kèm biển số, giờ vào, phí: dài hơn 256 byte mặc định
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  net.setConnectionTimeout(MQTT_CONNECT_TIMEOUT_MS);   // không có dòng này: broker tắt là mỗi lần thử chặn 3 s
+#endif
+  mqtt.setSocketTimeout(2);                   // chờ CONNACK tối đa 2 s (mặc định PubSubClient 15 s)
   mqtt.setCallback(onMqtt);
   Serial.printf("Topic goc: %s\n", TOPIC_ROOT);
 #endif

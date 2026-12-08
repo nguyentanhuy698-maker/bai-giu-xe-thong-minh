@@ -42,6 +42,9 @@ const uint32_t CLOSE_DELAY_MS = 800;       // xe qua hẳn rồi mới hạ cầ
 const uint32_t SERVO_STEP_MS = 8;          // tốc độ cần barie (ms mỗi độ)
 const uint32_t DEBOUNCE_MS = 30;
 const uint32_t HEARTBEAT_MS = 5000;
+const uint32_t MQTT_RETRY_MS = 5000;           // thử nối lại broker mỗi 5 s
+const uint32_t MQTT_CONNECT_TIMEOUT_MS = 3000; // Wokwi đi qua Private Gateway/Internet nên chậm hơn LAN: để 3 s
+const uint32_t MQTT_DEFER_MAX_MS = 30000;      // hoãn nối lại khi làn đang bận, nhưng không quá 30 s
 
 const char* SIM_UIDS[] = {"6D:41:3E:C8", "EB:75:B7:F2", "A3:4F:19:7C", "2C:7D:43:0C", "D1:29:4A:73", "73:87:24:2F"};
 const int SIM_UID_COUNT = sizeof(SIM_UIDS) / sizeof(SIM_UIDS[0]);
@@ -212,11 +215,18 @@ void updateLane(Lane& L) {
 }
 
 // ===================== MẠNG =====================
+bool laneBusy(const Lane& L) {
+  return L.state == WAIT_SERVER || L.state == CLOSE_DELAY || L.state == CLOSING || L.angle != L.target;
+}
+
 void ensureNetwork() {
 #if !OFFLINE_DEMO
   if (WiFi.status() != WL_CONNECTED) return;          // WiFi tự kết nối lại ở nền
   if (mqtt.connected()) { mqtt.loop(); return; }
-  if (millis() - lastReconnect < 3000) return;          // thử lại mỗi 3 s, không chặn 2 làn
+  if (millis() - lastReconnect < MQTT_RETRY_MS) return;
+  // mqtt.connect() chặn vòng lặp tới MQTT_CONNECT_TIMEOUT_MS: không thử lúc servo đang quay, đang chờ máy chủ
+  // hoặc sắp hạ cần (cần theo dõi IR an toàn). Barie mở chờ xe, IR kẹt... thì vẫn thử; hoãn tối đa 30 s.
+  if ((laneBusy(lanes[0]) || laneBusy(lanes[1])) && millis() - lastReconnect < MQTT_DEFER_MAX_MS) return;
   lastReconnect = millis();
   String id = "pillar-" + String((uint32_t)ESP.getEfuseMac(), HEX);
   Serial.printf("Ket noi MQTT %s ... ", MQTT_HOST);
@@ -265,6 +275,10 @@ void setup() {
   WiFi.setAutoReconnect(true);
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
   mqtt.setBufferSize(512);                    // lệnh từ server kèm biển số, giờ vào, phí: dài hơn 256 byte mặc định
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  net.setConnectionTimeout(MQTT_CONNECT_TIMEOUT_MS);   // không có dòng này: broker tắt là mỗi lần thử chặn 3 s
+#endif
+  mqtt.setSocketTimeout(2);                   // chờ CONNACK tối đa 2 s (mặc định PubSubClient 15 s)
   mqtt.setCallback(onMqtt);
   Serial.printf("Topic goc: %s\n", TOPIC_ROOT);
 #endif
