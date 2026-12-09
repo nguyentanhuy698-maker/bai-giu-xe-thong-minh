@@ -83,7 +83,7 @@ def bv01():
         ['7', 'Cột đỡ đầu cần', '2', 'Que inox Ø5 + khối mica', 'BV-06'],
         ['8', 'Cột và hộp camera', '2', 'Ống nhôm Ø12 × 1; mica 2 mm', 'BV-07'],
         ['9', 'Đèn LED chiếu biển', '2', 'Đèn LED USB 6 bóng, cắt đầu', 'BV-07'],
-        ['10', 'Servo MG996R', '2', '40,7 × 19,7 × 42,9', 'BV-06, 10'],
+        ['10', 'Servo SG90 (hoặc TS90M)', '2', '22,6 × 12 × 30', 'BV-06, 10'],
         ['11', 'Đầu đọc RC522 + thẻ', '2', '60 × 40', 'BV-04, 10'],
         ['12', 'ESP32-CAM OV2640', '2', '27 × 40,5 × 4,5', 'BV-07, 10'],
         ['13', 'Cảm biến IR FC-51', '4', '31,3 × 14,2 × 6,6', 'BV-04, 06'],
@@ -466,11 +466,10 @@ def bv06():
     for b in CAB:
         n, u0, u1, v0, v1, h0, h1 = b
         sh.rect(fx + v0 * k, fy - h1 * k, (v1 - v0) * k, (h1 - h0) * k, sw=W_THICK, fill='#fff')
-    sh.rect(fx - 20.75 * k, fy - 74.25 * k, 41.5 * k, 20.5 * k, sw=W_THICK)         # lỗ khoét đầu servo
+    sh.rect(fx - 6.8 * k, fy - 76.4 * k, 23.4 * k, 12.8 * k, sw=W_THICK)          # lỗ khoét thân servo SG90 (tâm v 4,9; cao 70)
     sh.circle(fx + 10.3 * k, fy - 70 * k, 9 * k, sw=W_THICK, fill='#fff'); sh.cross(fx + 10.3 * k, fy - 70 * k, 9 * k)
     sh.rect(fx + (10.3 - 2) * k, fy - 74 * k, 4 * k, 8 * k, sw=W_THICK, fill='#fff')   # tiết diện cần 4 × 8
-    for dv_ in (-24.75, 24.75):
-        for dh_ in (-5, 5): sh.circle(fx + dv_ * k, fy - (70 + dh_) * k, 1.6 * k, sw=W_THIN)
+    for dv_ in (4.9 - 13.75, 4.9 + 13.75): sh.circle(fx + dv_ * k, fy - 70 * k, 1.1 * k, sw=W_THIN)   # 2 lỗ tai cách 27,5
     sh.rect(fx - 7.5 * k, fy - 15.5 * k, 15 * k, 7 * k, sw=W_THIN, rx=1)
     sh.label(fx, 14, 'NHÌN TỪ PHÍA LÀN (1:2)')
     sh.k = k
@@ -507,10 +506,10 @@ def bv06():
     sh.dv(tx + 29 * k, ty - 10.3 * k, ty, 14, '10,3')
     # ---- khai triển tấm 1:1 ----
     k1 = 1
-    feats = [('cut', 30, 64, 41.5, 20.5)] + [('hole', 30 + a, 64 + b, 3.2) for a in (-24.75, 24.75) for b in (-5, 5)] + [('slot', 30, 6, 15, 7)]
+    feats = [('cut', 34.9, 64, 23.4, 12.8)] + [('hole', 34.9 + a, 64, 2.2) for a in (-13.75, 13.75)] + [('slot', 30, 6, 15, 7)]
     X, Y = panel(sh, 180, 26, 60, 94, k1, 'C1 – Vách phía làn', 1, '', feats)
-    sh.k = 1; sh.dv(X(60), Y(64), Y(0), 12, '64'); sh.dh(X(5.25), X(54.75), Y(69), -8, '49,5'); sh.dv(X(0), Y(69), Y(59), -4, '10')
-    sh.dh(X(9.25), X(50.75), Y(53.75), 4, '41,5'); sh.dv(X(50.75), Y(74.25), Y(53.75), 9, '20,5')
+    sh.k = 1; sh.dv(X(60), Y(64), Y(0), 12, '64'); sh.dh(X(21.15), X(48.65), Y(64), -12, '27,5'); sh.dh(X(0), X(34.9), Y(64), -18, '34,9')
+    sh.dh(X(23.2), X(46.6), Y(57.6), 4, '23,4'); sh.dv(X(46.6), Y(70.4), Y(57.6), 9, '12,8')
     sh.leader(X(30), Y(6), X(36), Y(22), 'khe 15 × 7 IR an toàn', size=2.3)
     X, Y = panel(sh, 258, 26, 60, 94, k1, 'C2 – Vách phía đảo (tháo được)', 1, '', [('hole', 4, 4, 3.2), ('hole', 56, 4, 3.2), ('hole', 4, 90, 3.2), ('hole', 56, 90, 3.2)])
     X, Y = panel(sh, 336, 26, 44, 94, k1, 'C3, C4 – Vách trước, sau', 2, '', [('mark', 22, 74, 36, 18, 'decal VÀO')])
@@ -521,11 +520,11 @@ def bv06():
     sh.text(ax, ay - 15, 'CB – Cần barie ×2  (mica trắng 4 mm, 1:1)', size=2.9, weight='bold')
     sh.rect(ax, ay, 150, 8, sw=W_THICK)
     for i in range(1, 8): sh.rect(ax + 20 * i - 10, ay, 10, 8, sw=W_THIN, fill='#ddd')
-    for xh in (5, 13): sh.circle(ax + xh, ay + 4, 1.1, sw=W_THICK); sh.cross(ax + xh, ay + 4, 1.1)
+    for xh in (5, 13): sh.circle(ax + xh, ay + 4, 0.75, sw=W_THICK); sh.cross(ax + xh, ay + 4, 0.75)
     sh.rect(ax + 150, ay - 1, 8, 10, sw=W_THICK)
     sh.k = 1; sh.dh(ax, ax + 150, ay + 8, 6, '150'); sh.dh(ax, ax + 13, ay, -4, '13'); sh.dh(ax, ax + 5, ay, -9, '5')
     sh.dv(ax + 158, ay - 1, ay + 9, 4, '10'); sh.dh(ax + 150, ax + 158, ay + 9, 12, '8')
-    sh.text(ax + 75, ay + 22, 'Sọc đỏ decal 10 × 8 bước 20; 2 lỗ Ø2,2 bắt vít M2 vào cánh tay servo; đầu cao su đỏ 8 × 10 × 6', size=2.3, anchor='middle')
+    sh.text(ax + 75, ay + 22, 'Sọc đỏ decal 10 × 8 bước 20; 2 lỗ Ø1,5 bắt vít tự ren (kèm servo) vào tay servo 1 cánh; đầu cao su đỏ 8 × 10 × 6', size=2.3, anchor='middle')
     # cột đỡ đầu cần
     px_, py_ = 338, 160
     sh.text(px_, py_ - 3, 'CĐ – Cột đỡ ×2 (1:1)', size=2.9, weight='bold')
@@ -535,8 +534,9 @@ def bv06():
     sh.k = 1; sh.dh(px_ + 7.5, px_ + 12.5, py_, -3, '5'); sh.dv(px_ + 14, py_, py_ + 9, 3, '9')
     notes(sh, 252, 222, 'GHI CHÚ', [
         'Tủ làn ra đối xứng gương qua mặt phẳng dọc tâm đảo; decal RA.',
-        'Lỗ bắt servo: khoảng cách lỗ servo cỡ chuẩn 49,5 × 10; lấy dấu lại theo tai servo thật trước khi khoan.',
-        'Đẩy đầu servo qua lỗ khoét, bắt 4 vít M3 × 12 + đai ốc; trục servo cao 85 so với mặt đường.',
+        'Servo SG90: khoét 23,4 × 12,8; 2 lỗ tai Ø2,2 cách 27,5; trục lệch 5,4 so với tâm thân. Lấy dấu lại theo servo thật trước khi khoan.',
+        'Đẩy đầu servo qua lỗ khoét, tai áp mặt trong vách, bắt 2 vít M2 × 8 + đai ốc; trục servo cao 85 so với mặt đường.',
+        'SG90 kéo ≈ 1,8 kg·cm; cần mica nặng ≈ 6 g, mômen ≈ 0,05 kg·cm. Giữ cần nhẹ, không thay bằng thanh gỗ hay nhôm.',
         'Lắp cần ở vị trí servo 0° = cần nằm ngang; 90° = cần dựng đứng.',
         'Chỉnh biến trở IR an toàn để báo có vật trong khoảng 15 cm.',
     ], size=2.3, width=110)
@@ -787,8 +787,8 @@ def bv09():
         py = ey + 10 + i * 5; sh.text(ex + 46 - 1.2, py + 0.9, pn, size=2.2, anchor='end'); sh.line(ex + 46, py, ex + 56, py, w=W_THICK); tag(sh, ex + 56, py, net, 1)
     # bên phải: servo, LED, còi
     rx = 262
-    comp(sh, rx, 14, 34, 'SERVO MG996R VÀO', [('S (cam)', 'SV_V'), ('+ (đỏ)', '+5V'), ('− (nâu)', 'GND')], 'l')
-    comp(sh, rx, 42, 34, 'SERVO MG996R RA', [('S (cam)', 'SV_R'), ('+ (đỏ)', '+5V'), ('− (nâu)', 'GND')], 'l')
+    comp(sh, rx, 14, 34, 'SERVO SG90 VÀO', [('S (cam)', 'SV_V'), ('+ (đỏ)', '+5V'), ('− (nâu)', 'GND')], 'l')
+    comp(sh, rx, 42, 34, 'SERVO SG90 RA', [('S (cam)', 'SV_R'), ('+ (đỏ)', '+5V'), ('− (nâu)', 'GND')], 'l')
     q = comp(sh, rx, 70, 34, 'WS2812 VÀO', [('DIN', None), ('5V', '+5V'), ('GND', 'GND'), ('DOUT', None)], 'l')
     r = comp(sh, rx, 102, 34, 'WS2812 RA', [('DIN', None), ('5V', '+5V'), ('GND', 'GND')], 'l')
     comp(sh, rx, 134, 34, 'MODULE CÒI', [('VCC', '+3V3'), ('GND', 'GND'), ('I/O', 'COI')], 'l', 'kêu khi I/O = 0')
@@ -839,15 +839,17 @@ def bv10():
     sh = sheet(10, 'KÍCH THƯỚC CHUẨN CỦA LINH KIỆN ĐIỆN TỬ', '1:1', '—')
     sh.k = 1
     def title(x, y, t): sh.text(x, y, t, size=2.8, weight='bold')
-    # MG996R – hình chiếu cạnh
-    x, y = 30, 30; title(x, y - 11, 'Servo MG996R')
-    sh.rect(x + 6.65, y + 5.9, 40.7, 37, sw=W_THICK)
-    sh.rect(x, y + 13, 54, 2.5, sw=W_THICK)
-    sh.rect(x + 6.65 + 10.3 - 3, y, 6, 5.9, sw=W_THICK)
-    sh.line(x + 6.65 + 10.3, y - 2, x + 6.65 + 10.3, y + 45, kind='center')
-    sh.dh(x + 6.65, x + 47.35, y + 42.9, 5, '40,7'); sh.dh(x, x + 54, y + 42.9, 11, '54')
-    sh.dv(x + 54, y, y + 42.9, 5, '42,9'); sh.dh(x + 6.65, x + 16.95, y, -4, '10,3')
-    sh.text(x, y + 57, 'dày 19,7; lỗ tai 49,5 × 10', size=2.3)
+    # SG90 – hình chiếu cạnh (cao 30; thân 22,6 × 12; tai 32 ở cao 15,5–18; trục cách đầu thân 5,9)
+    x, y = 40, 34; title(x - 10, y - 15, 'Servo SG90 (TS90M cùng cỡ)')
+    xs = x + 4.7 + 5.9                                           # tâm trục
+    sh.rect(x + 4.7, y + 7.6, 22.6, 22.4, sw=W_THICK)           # thân, đỉnh thân cao 22,4
+    sh.rect(x, y + 12, 32, 2.5, sw=W_THICK)                     # tai bắt vít
+    sh.rect(xs - 5.9, y + 3.2, 11.8, 4.4, sw=W_THICK)           # bầu bánh răng, cao 26,8
+    sh.rect(xs - 2.4, y, 4.8, 3.2, sw=W_THICK)                  # trục răng, cao 30
+    sh.line(xs, y - 2, xs, y + 32, kind='center')
+    sh.dh(x + 4.7, x + 27.3, y + 30, 5, '22,6'); sh.dh(x, x + 32, y + 30, 11, '32')
+    sh.dv(x + 32, y, y + 30, 5, '30'); sh.dv(x, y + 12, y + 30, -5, '18'); sh.dh(x + 4.7, xs, y, -4, '5,9')
+    sh.text(x - 10, y + 50, 'dày 12; 2 lỗ tai Ø2 cách 27,5', size=2.3)
     # RC522
     x, y = 110, 26; title(x, y - 4, 'RFID RC522')
     sh.rect(x, y, 60, 40, sw=W_THICK)
@@ -898,7 +900,7 @@ def bv10():
     sh.dh(x, x + 60, y + 13, 5, '≈ 60'); sh.dv(x + 60, y, y + 13, 5, '≈ 13')
     # bảng thông số và nguồn tra cứu
     cols = [('Linh kiện', 34), ('Kích thước chuẩn (mm)', 40), ('Điện', 50), ('Nguồn tra cứu', 120)]
-    rows = [['Servo MG996R', '40,7 × 19,7 × 42,9; tai 54', '4,8–7,2 V; chạy 500–900 mA, kẹt 2,5 A (6 V)', 'Tower Pro MG996R datasheet; protosupplies.com (tai 54)'],
+    rows = [['Servo SG90', '22,6 × 12 × 30; tai 32', '4,8–6 V; chạy 100–250 mA, kẹt ≈ 0,7 A', 'Tower Pro SG90 datasheet (1,8 kg·cm); số đo TS90M của người bán'],
             ['RFID RC522', '60 × 40 (39,7 × 59,9 × 3,8)', '3,3 V; 13–26 mA; đọc ≈ 25–30 mm', 'protosupplies.com; tinkered.ai; NXP MFRC522'],
             ['ESP32-CAM', '27 × 40,5 × 4,5 (±0,2)', '4,75–5,25 V', 'Ai-Thinker ESP32-CAM datasheet'],
             ['ESP32 DevKit 38 chân', '55 × 28; hàng chân 25,4 hoặc 22,86', '5 V qua VIN; ≈ 240 mA khi phát Wi-Fi', 'espboards.dev; esp32.com; Espressif DevKitM-1 PCB'],
@@ -917,8 +919,9 @@ def bv10():
 def bv11():
     sh = sheet(11, 'VẬT TƯ PHỤ, NGUỒN ĐIỆN, QUY TRÌNH LẮP RÁP VÀ KIỂM TRA', '—', '—')
     cols = [('Vật tư', 48), ('Quy cách', 34), ('SL', 12), ('Dùng cho', 32)]
-    rows = [['Vít + đai ốc', 'M3 × 8', '24', 'đáy, vách sau, nắp thăm'], ['Vít + đai ốc', 'M3 × 12', '16', 'servo, khung đế'],
-            ['Vít', 'M2 × 6', '4', 'cần barie vào horn'], ['Trụ đồng', 'M3 × 6', '4', 'bo chính'],
+    rows = [['Vít + đai ốc', 'M3 × 8', '24', 'đáy, vách sau, nắp thăm'], ['Vít + đai ốc', 'M3 × 12', '8', 'khung đế'],
+            ['Vít + đai ốc', 'M2 × 8', '4', 'tai servo SG90'], ['Vít tự ren', 'Ø2 × 6 (kèm servo)', '4', 'cần barie vào tay servo'],
+            ['Trụ đồng', 'M3 × 6', '4', 'bo chính'],
             ['Header cái', '1 × 19', '2', 'ESP32'], ['Header đực', '2 × 7, 2 × 6, 2 × 3', '1 bộ', 'H1, H2, H3'],
             ['Cầu đấu KF301', '2P / 3P, bước 5,08', '3 / 2', 'J1–J5'], ['Tụ hoá', '1000 µF 10 V', '2', 'C1, C2'],
             ['Điện trở', '1 kΩ / 330 Ω', '2 / 1', 'Q1 ×2 / R1'], ['Transistor', 'S8050', '2', 'đèn LED camera'],
@@ -932,15 +935,15 @@ def bv11():
     y1 = sh.table(26, 16, cols, rows, rh=4.6, size=2.3)
     cols2 = [('Khối', 36), ('Dòng điển hình', 24), ('Dòng lớn nhất', 24), ('Nguồn', 16)]
     rows2 = [['ESP32 (Wi-Fi)', '160 mA', '240 mA', '5 V'], ['ESP32-CAM × 2', '2 × 180', '2 × 310', '5 V'],
-             ['Servo MG996R × 2', '1 × 900 (1 làn)', '2 × 900', '5 V'],
+             ['Servo SG90 × 2', '1 × 250 (1 làn)', '2 × 250', '5 V'],
              ['Đèn LED USB × 2', '2 × 120', '2 × 120', '5 V'], ['WS2812 × 2', '2 × 20', '2 × 60', '5 V'],
-             ['Tổng nhánh 5 V', '≈ 1,7 A', '≈ 3,0 A', 'hạ áp 5 A'],
+             ['Tổng nhánh 5 V', '≈ 1,1 A', '≈ 1,7 A', 'hạ áp 5 A'],
              ['RC522 × 2, IR × 4, còi', '≈ 110 mA', '≈ 150 mA', '3V3 ESP32'],
-             ['Adapter 12 V', '≈ 0,8 A', '≈ 1,4 A', '12 V 3 A']]
+             ['Adapter 12 V', '≈ 0,5 A', '≈ 0,8 A', '12 V 3 A']]
     sh.text(160, 13, 'NGÂN SÁCH NGUỒN', size=3.2, weight='bold')
     y2 = sh.table(160, 16, cols2, rows2, rh=4.8, size=2.3)
     notes(sh, 160, y2 + 6, '', [
-        'Servo kẹt (2,5 A mỗi chiếc) vượt nhánh 5 V nếu cả hai cùng kẹt: IR an toàn và giới hạn 15 s mở cần trong firmware ngăn trường hợp này; F1 4 A ngắt khi chập.',
+        'Kể cả hai servo cùng kẹt (≈ 0,7 A mỗi chiếc), nhánh 5 V vẫn ≈ 2,6 A, dưới mức 5 A của mạch hạ áp. F1 4 A chỉ ngắt khi chập.',
         'Dòng phía 12 V tính với hiệu suất mạch hạ áp ≈ 90 %.',
     ], size=2.2, width=105)
     steps = [

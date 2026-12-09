@@ -1,6 +1,6 @@
 # Tổng hợp dự án Moto-Chan – Bãi giữ xe máy thông minh
 
-Cập nhật: 03/12/2026. File này tóm tắt mọi thứ đã làm, cấu trúc repo, cách chạy, những lưu ý và việc còn lại, để người mới (hoặc Claude trên máy khác) đọc là nắm được dự án mà không cần lịch sử trò chuyện.
+Cập nhật: 09/12/2026. File này tóm tắt mọi thứ đã làm, cấu trúc repo, cách chạy, những lưu ý và việc còn lại, để người mới (hoặc Claude trên máy khác) đọc là nắm được dự án mà không cần lịch sử trò chuyện.
 
 ## 1. Dự án là gì
 
@@ -12,7 +12,7 @@ Cập nhật: 03/12/2026. File này tóm tắt mọi thứ đã làm, cấu trú
 **Ý tưởng:** bãi giữ xe máy xác thực kép bằng **thẻ RFID và biển số**. Hai làn vào/ra dùng chung một trụ điều khiển ESP32. Mỗi làn có:
 
 - 1 đầu đọc thẻ RC522;
-- 1 servo nâng cần barie;
+- 1 servo SG90 nâng cần barie;
 - 2 cảm biến IR: một báo "xe tới", một an toàn dưới cần;
 - 1 ESP32-CAM chụp biển số.
 
@@ -125,7 +125,7 @@ bai-giu-xe-thong-minh/
 ### Nguồn
 
 - **Adapter 12 V 3 A** qua công tắc và cầu chì tự phục hồi 4 A vào mạch hạ áp XY-3606 (ra 5 V 5 A).
-- **Nhánh 5 V:** servo, 2 ESP32-CAM, đèn LED chiếu biển, WS2812. Dòng thường khoảng 1,7 A, lớn nhất khoảng 3,0 A (BV-11).
+- **Nhánh 5 V:** 2 servo SG90, 2 ESP32-CAM, đèn LED chiếu biển, WS2812. Dòng thường khoảng 1,1 A, lớn nhất khoảng 1,7 A (BV-11).
 - **RC522, IR, còi** lấy 3,3 V từ ESP32.
 
 ### Kích thước chính của mô hình
@@ -255,7 +255,8 @@ Các bài nhận dạng cần cài Tesseract-OCR.
 - **GPIO34–39 không có điện trở kéo lên bên trong.** Cảm biến FC-51 đã có sẵn kéo lên trên bo nên nối thẳng được. Cấp 3,3 V cho FC-51, **không cấp 5 V**.
 - **Còi** là module 3 chân, kêu khi chân điều khiển LOW (`BUZZER_ACTIVE_LOW 1`). Còi kêu liên tục ngay khi bật nguồn thì đổi thành 0.
 - **Lắp servo:** đặt servo về 0° trước rồi mới gắn cần nằm ngang.
-- **Hai servo cùng kẹt** sẽ vượt mức chịu của nhánh 5 V. IR an toàn và giới hạn mở cần 15 s trong firmware ngăn trường hợp này; cầu chì 4 A ngắt khi chập.
+- **Servo là SG90** (TS90M cùng cỡ), không phải MG996R. SG90 chỉ kéo khoảng 1,8 kg·cm nên cần barie phải nhẹ: cần mica 150 × 8 × 4 nặng khoảng 6 g là đủ, đừng thay bằng thanh gỗ hay nhôm. Lỗ khoét vách tủ 23,4 × 12,8, 2 lỗ tai cách 27,5; lấy dấu lại theo servo thật trước khi khoan.
+- **Hai servo cùng kẹt** (khoảng 0,7 A mỗi chiếc) thì nhánh 5 V vẫn chỉ khoảng 2,6 A, dưới mức 5 A của mạch hạ áp. Cầu chì 4 A chỉ ngắt khi chập.
 
 ### Phần mềm
 
@@ -320,6 +321,7 @@ Các bài nhận dạng cần cài Tesseract-OCR.
 6. **Thương hiệu:** áp bộ nhận diện Moto-Chan.
 7. **Bàn giao:** bảng mua sắm linh kiện, file tổng hợp này, đưa bộ kiểm thử vào repo.
 8. **Bỏ loa (12/2026):** mô hình không dùng loa nữa. Bỏ DFPlayer Mini, loa 3 W, thẻ nhớ và điện trở 1 kΩ ở chân TX2; GPIO16, GPIO17 để trống. Còi kêu theo 5 kiểu thay giọng nói (định dạng lệnh MQTT giữ nguyên). Đã sửa firmware, Wokwi, bản vẽ, rập, phối cảnh lắp ráp và tài liệu.
+9. **Đổi servo MG996R sang SG90 (09/12/2026):** sửa lỗ khoét vách tủ barie (BV-06, rập tờ 5–6), kích thước servo (BV-10), vật tư và ngân sách nguồn (BV-11), sơ đồ nối dây (BV-08), phối cảnh lắp ráp, chú thích firmware. Mạch điện, chân cắm J2, J3 và code điều khiển giữ nguyên.
 
 ## 9. Tài liệu nằm ngoài repo
 
@@ -331,3 +333,4 @@ Các bài nhận dạng cần cài Tesseract-OCR.
 - **Bảng mua sắm "Moto-Chan – Danh sách linh kiện cần mua"** (Claude Sheets): https://claude.ai/artifact/GbPtHeuprtjp8GVSDbfbmW
   - 51 món, tổng dự kiến khoảng 1.897.200 đ, có ô tick "Đã mua".
   - Lưu ý: bảng mua sắm và báo cáo **còn dòng DFPlayer Mini, loa 3 W, thẻ nhớ microSD** từ trước khi bỏ loa (12/2026). Không mua 3 món này.
+  - Bảng mua sắm và báo cáo còn ghi **servo MG996R**. Mua **SG90** (hoặc TS90M) thay vào.

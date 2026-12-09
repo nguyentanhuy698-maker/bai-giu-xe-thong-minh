@@ -184,16 +184,18 @@ function rc522(parent) {
   for (let i = 0; i < 8; i++) box(2.5, 2.5, 8, M.header, 28, -2, -11 + i * 3, g, 0);   // 8 chân hàn sẵn
   return g;
 }
-// Servo MG996R: thân 40,7 × 19,7 × 37, tai bắt vít 54,5, trục ra 42,9
-function mg996r(parent) {
-  const g = new THREE.Group(); parent.add(g);          // gốc = tâm trục; trục hướng +X
-  const body = box(37, 19.7, 40.7, M.servo, -21.5, 0, 10.3, g, 1);
-  box(2.5, 19.7, 54.5, M.servo, -11, 0, 10.3, g, 0.5);                     // tai bắt vít
-  const lab = new THREE.Mesh(new THREE.PlaneGeometry(14, 16), std(0xffffff, 0.5, 0, { map: tex(140, 160, (c, w, h) => { c.fillStyle = '#7d3c98'; c.fillRect(0, 0, w, h); c.fillStyle = '#111'; c.fillRect(10, 10, w - 20, h - 50); c.fillStyle = '#fff'; c.font = `bold 26px ${FONT}`; c.save(); c.translate(w / 2, h / 2 - 20); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText('MG996R', 0, 9); c.restore(); }) }));
-  lab.position.set(-21.5, 9.9, 10.3); lab.rotation.x = -Math.PI / 2; lab.rotation.z = Math.PI / 2; g.add(lab);
-  cyl(6, 6, 3, M.servo, -1.5, 0, 0, g).rotation.z = Math.PI / 2;
-  cyl(2.9, 2.9, 4, M.brass, 2, 0, 0, g, 16).rotation.z = Math.PI / 2;     // trục răng đồng
-  cyl(3.5, 3.5, 2.5, std(0xe8e8e8, 0.5), 4.8, 0, 0, g, 24).rotation.z = Math.PI / 2; // cánh tay servo (horn)
+// Servo SG90 (TS90M cùng cỡ): thân 22,6 × 12, cao 30 tới đỉnh trục, tai 32 ở cao 15,5–18, trục cách đầu thân 5,9
+function sg90(parent) {
+  const g = new THREE.Group(); parent.add(g);          // gốc = tâm trục ở đỉnh bầu bánh răng (cao 26,8); trục hướng +X
+  const blue = std(0x2a55d8, 0.35, 0.05, { transparent: true, opacity: 0.9 });
+  const body = box(22.4, 12, 22.6, blue, -15.6, 0, 5.4, g, 1);
+  box(2.5, 12, 32, blue, -10.05, 0, 5.4, g, 0.5);                          // tai bắt vít
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), std(0xffffff, 0.5, 0, { map: tex(160, 120, (c, w, h) => { c.fillStyle = '#e9e3a6'; c.fillRect(0, 0, w, h); c.fillStyle = '#111'; c.textAlign = 'center'; c.font = `bold 22px ${FONT}`; c.fillText('Micro Servo', w / 2, 48); c.font = `bold 30px ${FONT}`; c.fillText('SG90', w / 2, 88); }) }));
+  lab.position.set(-15.6, 6.05, 5.4); lab.rotation.x = -Math.PI / 2; lab.rotation.z = Math.PI / 2; g.add(lab);
+  cyl(5.9, 5.9, 4.4, blue, -2.2, 0, 0, g).rotation.z = Math.PI / 2;        // bầu bánh răng
+  cyl(3, 3, 4.4, blue, -2.2, 0, 6, g, 20).rotation.z = Math.PI / 2;
+  cyl(2.4, 2.4, 3.2, std(0xf2f2f2, 0.5), 1.6, 0, 0, g, 16).rotation.z = Math.PI / 2;   // trục răng
+  cyl(3.6, 3.6, 2.2, std(0xf2f2f2, 0.5), 3.6, 0, 0, g, 24).rotation.z = Math.PI / 2;   // tay servo (horn)
   return { g, body };
 }
 // Cảm biến hồng ngoại FC-51: 31 × 14 mm, 2 LED thò ra đầu
@@ -317,10 +319,10 @@ function cabinet(cx, cz, dir, word, facing) {
   box(54, 5, 64, M.capGray, 0, 102.5, 0, g);
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(36, 18), shell(std(0xffffff, 0.5, 0, { map: signTex(word) })));
   sign.position.set(0, 80, facing * 30.2); if (facing < 0) sign.rotation.y = Math.PI; g.add(sign);
-  // servo: tai bắt vít áp mặt trong vách phía làn, đầu trục thò qua lỗ khoét 41 × 20
-  const sv = mg996r(g); part('mg996r', sv.g);
-  sv.g.position.set(dir * 33, 70, -10.3 * dir); if (dir < 0) sv.g.rotation.y = Math.PI;
-  cyl(9, 9, 4, M.silver, dir * 31.5, 70, -10.3 * dir, g).rotation.z = Math.PI / 2;     // nắp che trục
+  // servo SG90: tai bắt vít áp mặt trong vách phía làn (x = 22), đầu servo thò qua lỗ khoét 23,4 × 12,8
+  const sv = sg90(g); part('sg90', sv.g);
+  sv.g.position.set(dir * 30.8, 70, -10.3 * dir); if (dir < 0) sv.g.rotation.y = Math.PI;
+  cyl(9, 9, 7.2, M.silver, dir * 34.4, 70, -10.3 * dir, g).rotation.z = Math.PI / 2;   // nắp che trục, nối tay servo với cần
   // cần barie gắn vào cánh tay servo
   const pivot = new THREE.Group(); pivot.position.set(cx + dir * 38, ISL + 70, cz - 10.3 * dir); above.add(pivot);
   box(150, 8, 4, armMat, dir * 75, 0, 0, pivot);
@@ -484,7 +486,7 @@ let showLabels = qs.get('labels') !== '0';
 const LABEL_DEFS = [
   ['1', 'Chốt: vỏ mica 3 mm, kính mica trong 2 mm', [0, 262, 10], ['persp', 'booth', 'iso']],
   ['2', 'RC522 sau vách (đọc xuyên mica)', [60, 92, 10], ['persp', 'booth']],
-  ['3', 'Tủ barie: servo MG996R', [44, 130, -130], ['persp', 'barrier']],
+  ['3', 'Tủ barie: servo SG90', [44, 130, -130], ['persp', 'barrier']],
   ['4', 'ESP32-CAM trong hộp mica', [40, 132, 165], ['persp', 'camera']],
   ['5', 'Đèn LED chiếu biển số', [40, 50, 185], ['persp', 'camera']],
   ['6', 'IR xe tới (FC-51)', [72, 38, 10], ['booth']],
@@ -559,7 +561,7 @@ window.setView = setView;
 const NOTES = {
   persp: 'Vỏ mô hình theo tỉ lệ 1:10, linh kiện điện tử vẽ đúng kích thước thật. Bấm một linh kiện trong bảng để xem vị trí lắp.',
   booth: '<b>Lắp chốt:</b> 2 RC522 dán mặt trong 2 vách bên (mica 3 mm, RC522 đọc xuyên được tới ~3 cm), tâm cao 70 mm. LED WS2812 khoét lỗ Ø 6 ngay trên mặt đọc thẻ. Còi gắn mặt trong vách trước, khoét lỗ Ø 6 cho tiếng còi. IR xe tới gắn ở chân vách, đầu LED thò ra ngoài 3 mm. Dây đi qua lỗ Ø 16 ở sàn xuống đế.',
-  barrier: '<b>Lắp tủ barie:</b> khoét vách phía làn lỗ 41 × 20 mm ở độ cao 70 mm so với mặt đảo; đẩy đầu servo qua lỗ, bắt 4 vít M3 qua tai servo vào vách. Cần barie (mica 8 × 4 × 150) bắt 2 vít vào cánh tay servo. IR an toàn thò qua lỗ ở chân tủ, cao 27 mm so với mặt đường, chỉnh biến trở để thấy xe trong khoảng 15 cm.',
+  barrier: '<b>Lắp tủ barie:</b> khoét vách phía làn lỗ 23,4 × 12,8 mm ở độ cao 70 mm so với mặt đảo; đẩy đầu servo SG90 qua lỗ, bắt 2 vít M2 qua tai servo vào vách. Cần barie (mica 8 × 4 × 150, nặng khoảng 6 g) bắt 2 vít tự ren vào tay servo. IR an toàn thò qua lỗ ở chân tủ, cao 27 mm so với mặt đường, chỉnh biến trở để thấy xe trong khoảng 15 cm.',
   camera: '<b>Lắp cột camera:</b> ống nhôm Ø 12 cao 50 mm, dây 5 V/GND đi trong ống. Cột ở mép đảo, sau chỗ xe dừng 116 mm; ESP32-CAM đứng trong hộp mica 34 × 50 × 28 mm, tâm cao 97 mm, xoay chéo khoảng 36° vào đuôi xe. Đèn LED đặt trên tay đỡ lùi sau camera 30 mm và thấp hơn 38 mm, để ánh phản quang của biển số không dội thẳng vào ống kính. Che đèn flash có sẵn trên ESP32-CAM.',
   bay: '<b>Khoang điện:</b> đế cao 48 mm (mặt 5 mm + khung 40 mm + đáy 3 mm). Bo chính 7 × 9 cm đặt ngay dưới chốt để dây SPI tới RC522 ngắn hơn 20 cm. Mạch hạ áp, jack DC 12 V, công tắc và cổng USB nối dài (để nạp code) nằm ở mặt sau. Nắp thăm 110 × 130 mm dưới đáy để kiểm tra, sửa bo chính.',
   front: 'Hình chiếu đứng theo phương pháp chiếu góc thứ nhất; kích thước tính bằng mm so với mặt đường (mặt trên đế).',
@@ -572,7 +574,7 @@ const BOM = [
   ['esp32', 'ESP32 DevKit 38 chân', '1', '55 × 28', 'Bo chính dưới đế', 'bay'],
   ['esp32cam', 'ESP32-CAM OV2640 (+ đế nạp MB)', '2', '40,5 × 27', 'Hộp camera trên cột (đế MB chỉ dùng lúc nạp)', 'camera'],
   ['rc522', 'RFID RC522 + thẻ MIFARE', '2', '60 × 40', 'Mặt trong 2 vách bên chốt', 'booth'],
-  ['mg996r', 'Servo MG996R', '2', '40,7 × 19,7 × 42,9', 'Trong tủ barie, trục cao 85 mm', 'barrier'],
+  ['sg90', 'Servo SG90 (hoặc TS90M)', '2', '22,6 × 12 × 30', 'Trong tủ barie, trục cao 85 mm', 'barrier'],
   ['fc51', 'Cảm biến hồng ngoại FC-51', '4', '31 × 14', '2 ở chân chốt (xe tới), 2 ở chân tủ barie (an toàn)', 'booth'],
   ['buzzer', 'Module còi chủ động', '1', '33 × 13', 'Vách trước chốt', 'booth'],
   ['ledbar', 'Đèn LED USB (cắt đầu cắm)', '2', '≈ 60 × 13', 'Tay đỡ trên cột camera', 'camera'],

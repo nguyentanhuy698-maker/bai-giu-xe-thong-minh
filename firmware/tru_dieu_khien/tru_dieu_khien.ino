@@ -4,7 +4,7 @@
 
   Cùng logic với bản Wokwi (wokwi/sketch.ino), chỉ thay nút giả lập bằng linh kiện thật:
     - 2 đầu đọc RC522 chung bus SPI     (SCK 18, MISO 19, MOSI 23, SS 5 / 4, RST 27)
-    - 2 servo MG996R làm barie           (GPIO25 / 26, nguồn 5 V riêng)
+    - 2 servo SG90 làm barie             (GPIO25 / 26, nguồn 5 V riêng)
     - 2 IR phát hiện xe tới              (GPIO34 / 36)
     - 2 IR an toàn dưới cần barie        (GPIO35 / 39)
     - Module còi chủ động 3 chân VCC/I-O/GND (GPIO14, cấp 3,3 V): mô hình không dùng loa, còi kêu theo 5 kiểu thay giọng nói

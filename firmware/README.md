@@ -16,7 +16,7 @@
 | RC522 làn vào | SDA (SS) | GPIO5 | 3,3 V | Không cấp 5 V cho RC522 |
 | RC522 làn ra | SDA (SS) | GPIO4 | 3,3 V | |
 | RC522 cả 2 | SCK / MOSI / MISO / RST | GPIO18 / 23 / 19 / 27 | | Chung bus SPI, chung chân RST |
-| Servo làn vào / ra | Tín hiệu | GPIO25 / 26 | 5 V riêng ≥ 3 A | Tụ 1000 µF sát nguồn servo |
+| Servo SG90 làn vào / ra | Tín hiệu | GPIO25 / 26 | 5 V riêng (mạch hạ áp) | Tụ 1000 µF sát nguồn servo |
 | IR xe tới làn vào / ra | OUT | GPIO34 / 36 | 3,3 V | LOW = có xe |
 | IR an toàn làn vào / ra | OUT | GPIO35 / 39 | 3,3 V | LOW = có vật dưới cần |
 | Module còi chủ động (3 chân) | I/O | GPIO14 | **3,3 V** | Âm báo duy nhất (mô hình không dùng loa). Module có sẵn transistor, kêu khi I/O = LOW (`BUZZER_ACTIVE_LOW 1`). Cấp 3,3 V chứ không cấp 5 V: ở 5 V, mức HIGH 3,3 V của ESP32 không tắt được còi |

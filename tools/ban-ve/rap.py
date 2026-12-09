@@ -159,8 +159,8 @@ def page_roof():
 # =================== TỦ BARIE ===================
 def page_cabinet(word):
     pg = Page(f'TỦ BARIE {word} + CẦN BARIE (mica vàng 3 mm, cần mica trắng 4 mm)', 'C1 nhìn từ mặt ngoài phía làn; đầu servo đẩy từ trong ra qua lỗ khoét')
-    feats = [('cut', 30, 64, 41.5, 20.5)] + [('hole', 30 + a, 64 + b, 3.2) for a in (-24.75, 24.75) for b in (-5, 5)] + [('slot', 30, 6, 15, 7)]
-    part(pg, 10, 24, 60, 94, 'C1 – Vách phía làn', 1, 'mica vàng 3', feats, note='khoét 41,5 × 20,5')
+    feats = [('cut', 34.9, 64, 23.4, 12.8)] + [('hole', 34.9 + a, 64, 2.2) for a in (-13.75, 13.75)] + [('slot', 30, 6, 15, 7)]
+    part(pg, 10, 24, 60, 94, 'C1 – Vách phía làn', 1, 'mica vàng 3', feats, note='servo SG90: khoét 23,4 × 12,8, tâm cách mép trái 34,9')
     part(pg, 76, 24, 60, 94, 'C2 – Vách phía đảo', 1, 'mica vàng 3', [('hole', 4, 4, 3.2), ('hole', 56, 4, 3.2), ('hole', 4, 90, 3.2), ('hole', 56, 90, 3.2)], note='tháo được')
     part(pg, 142, 24, 44, 94, 'C3 – Vách trước', 1, 'mica vàng 3', [('mark', 22, 74, 36, 18, f'decal {word}')])
     part(pg, 10, 130, 44, 94, 'C4 – Vách sau', 1, 'mica vàng 3')
@@ -170,8 +170,8 @@ def page_cabinet(word):
     x, y = 10, 238
     pg.rect(x, y, 150, 8, sw=0.35)
     for i in range(1, 8): pg.rect(x + 20 * i - 10, y, 10, 8, sw=0.15, dash='1.5 1')
-    for xh in (5, 13): pg.circ(x + xh, y + 4, 1.1); pg.center(x + xh, y + 4)
-    pg.t(x, y - 1.5, 'CB – Cần barie 150 × 8 (mica trắng 4) · 2 lỗ Ø2,2 · khung gạch: decal đỏ 10 × 8', 2.3, w='bold')
+    for xh in (5, 13): pg.circ(x + xh, y + 4, 0.75); pg.center(x + xh, y + 4)
+    pg.t(x, y - 1.5, 'CB – Cần barie 150 × 8 (mica trắng 4) · 2 lỗ Ø1,5 (vít tự ren kèm servo) · khung gạch: decal đỏ 10 × 8', 2.3, w='bold')
     pg.rect(x + 156, y - 1, 8, 10, sw=0.35); pg.t(x + 166, y + 5, 'đầu cao su 8 × 10', 2.1)
     # khối ngàm cột đỡ
     fx, fy = 170, 206
