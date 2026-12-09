@@ -38,7 +38,7 @@ d,t=card('in','AA:01',jA,arrive=True); ok('Xe A vào: đọc đúng biển, mở
 ok('Lệnh có đường dẫn ảnh và ảnh đã lưu', d and d.get('img') and os.path.exists(REPO+'/'+d['img']), d and d.get('img'))
 ok('Phản hồi dưới 5 s (ESP32 chờ tối đa 5 s)', t<5, f'{t:.2f}s')
 d,_=card('in','AA:02',jB); ok('Xe B vào',d and d['action']=='open',d and d.get('plate'))
-d,_=card('in','AA:03',jC); ok('Xe C: bãi đầy (sức chứa 2) -> từ chối, loa "bãi đã đầy"',d and d['code']=='full' and d['sound']=='bai_day',d and d.get('msg'))
+d,_=card('in','AA:03',jC); ok('Xe C: bãi đầy (sức chứa 2) -> từ chối, âm báo "bãi đã đầy"',d and d['code']=='full' and d['sound']=='bai_day',d and d.get('msg'))
 d,_=card('in','AA:01',jA); ok('Thẻ đang có xe trong bãi quẹt vào lại -> từ chối',d and d['code']=='dup',d and d.get('msg'))
 d,_=card('out','AA:01',jB); ok('Thẻ của A nhưng xe B ra -> không khớp, còi',d and d['code']=='mismatch' and d['sound']=='khong_khop' and d.get('img_in'),d and d.get('msg'))
 d,_=card('out','AA:01',jA); ok('Xe A ra đúng thẻ -> mở, tính phí 3.000 đ, kèm ảnh lúc vào',d and d['code']=='out' and d['fee']==3000 and d.get('img_in'),d and d.get('msg'))
@@ -53,7 +53,7 @@ srv.kill(); time.sleep(0.5)
 srv=subprocess.Popen([__import__('sys').executable,SRV+'/may_chu.py'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,env={**env,'HAN_CHOT_MS':'300'}); time.sleep(3)
 slow['s']=0.6; d,_=card('in','AA:05',jA); slow['s']=0.0
 pk=json.load(open(SRV+'/du_lieu/trong_bai.json'))
-ok('Xử lý quá hạn -> từ chối mã timeout, loa "hệ thống bận", KHÔNG ghi xe vào bãi',d and d['action']=='deny' and d['code']=='timeout' and d['sound']=='loi_ket_noi' and 'AA:05' not in pk,(d and d.get('msg'),list(pk)))
+ok('Xử lý quá hạn -> từ chối mã timeout, âm báo "hệ thống bận", KHÔNG ghi xe vào bãi',d and d['action']=='deny' and d['code']=='timeout' and d['sound']=='loi_ket_noi' and 'AA:05' not in pk,(d and d.get('msg'),list(pk)))
 srv.kill(); time.sleep(0.5)
 # đồng bộ với trang quản lý: config (bản tin giữ lại), đóng lượt / tạo lượt bằng tay
 esp.publish(f'{ROOT}/config', json.dumps({'cap':5,'monthly':['AA:07'],'locked':['AA:66'],'watch':[{'plate':pC,'reason':'stolen'}]}), retain=True)

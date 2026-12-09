@@ -168,14 +168,6 @@ function esp32Dev(parent) {
   pins(19, -12.7, 4.6, -22.9, 2.54, g); pins(19, 12.7, 4.6, -22.9, 2.54, g);  // header cái
   return g;
 }
-// DFPlayer Mini: 20 × 20 mm, khe thẻ nhớ
-function dfplayer(parent) {
-  const g = new THREE.Group(); parent.add(g);
-  box(20, 1.2, 20, M.pcbBlack, 0, 9.1, 0, g, 0);
-  box(14, 2, 15, M.metal, 1, 10.7, -1, g, 0.3);
-  pins(8, -8.9, 4.6, -8.9, 2.54, g); pins(8, 8.9, 4.6, -8.9, 2.54, g);
-  return g;
-}
 // RC522: 60 × 40 mm, mặt anten vẽ bằng texture
 function rc522(parent) {
   const g = new THREE.Group(); parent.add(g);
@@ -221,15 +213,6 @@ function buzzer(parent) {
   box(33, 1.6, 13, M.pcbBlue, 0, 0, 0, g, 0);
   cyl(6, 6, 9.5, std(0x111214, 0.5), 6, 5.6, 0, g);
   pins(3, -15, -2, -2.54, 2.54, g, 6);
-  return g;
-}
-// Loa hộp 3 W ≈ 70 × 30 × 16 (tai bắt vít mỗi đầu)
-function speaker(parent) {
-  const g = new THREE.Group(); parent.add(g);          // mặt loa hướng +Z
-  box(70, 30, 16, std(0x161719, 0.7), 0, 0, 0, g, 2);
-  [-38, 38].forEach((x) => box(8, 30, 2, std(0x161719, 0.7), x, 0, 7, g, 1));
-  const cone = new THREE.Mesh(new THREE.CircleGeometry(12, 32), std(0x242629, 0.8)); cone.position.set(0, 0, 8.1); g.add(cone);
-  cyl(4, 4, 1, std(0x0e0f10, 0.5), 0, 0, 8.4, g).rotation.x = Math.PI / 2;
   return g;
 }
 // ESP32-CAM: 27 × 40,5 mm, camera OV2640 cáp cam
@@ -295,9 +278,7 @@ box(BW + 18, 16, BD + 18, M.anth, 0, GLASS_TOP + 14, 0, booth, 2);
 const signMat = shell(std(0xffffff, 0.5, 0.1, { map: signTexB }));
 [1, -1].forEach((s) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(BW + 10, 12), signMat); p.position.set(0, GLASS_TOP + 14, s * (BD / 2 + 9.2)); if (s < 0) p.rotation.y = Math.PI; booth.add(p); });
 [1, -1].forEach((s) => box(BW + 0.5, 6, 1, M.yellow, 0, 14, s * (BD / 2), booth, 0));
-// lưới loa (khe) và lỗ còi trên vách trước
-const grillTex = tex(310, 120, (g, w, h) => { g.fillStyle = '#353a40'; g.fillRect(0, 0, w, h); g.fillStyle = '#0d0f11'; for (let i = 0; i < 12; i++) rr(g, 14 + i * 24.5, 14, 10, 92, 5), g.fill(); });
-const grill = new THREE.Mesh(new THREE.PlaneGeometry(62, 24), shell(std(0xffffff, 0.6, 0, { map: grillTex }))); grill.position.set(0, 36, BD / 2 + 0.2); booth.add(grill);
+// lỗ còi trên vách trước
 const hole = new THREE.Mesh(new THREE.CircleGeometry(3, 20), std(0x0d0f11, 0.8)); hole.position.set(-25, 78, BD / 2 + 0.2); booth.add(hole);
 // mặt đọc thẻ in trên vách hai bên
 const cardTex = (t) => tex(320, 220, (g, w, h) => {
@@ -318,7 +299,6 @@ const statusLeds = [];
   // IR xe tới: chân vách, nhìn ngang qua làn ở độ cao 27 mm so với mặt đường
   const ir = part('fc51', fc51(booth)); ir.position.set(s * (BW / 2 + 2), 12, 0); ir.rotation.y = s > 0 ? 0 : Math.PI;
 });
-const spk = part('speaker', speaker(booth)); spk.position.set(0, 36, BD / 2 - T - 8.5);
 const bz = part('buzzer', buzzer(booth)); bz.position.set(-31, 78, 36.5); bz.rotation.x = Math.PI / 2;
 // lỗ đi dây xuống đế
 cyl(8, 8, 0.4, std(0x0d0f11, 0.8), 0, 6.3, 0, booth, 24);
@@ -389,16 +369,15 @@ const pcbG = new THREE.Group(); pcbG.position.set(0, -38, 5); bay.add(pcbG);    
 part('perfboard', perfboard(pcbG));
 [[-31, -41], [31, -41], [-31, 41], [31, 41]].forEach(([x, z]) => cyl(2.5, 2.5, 6, M.brass, x, -4, z, pcbG, 6));
 const e32 = part('esp32', esp32Dev(pcbG)); e32.position.set(-15, 0.8, 2); e32.rotation.y = Math.PI;   // cổng USB quay về phía sau (-Z)
-const dfp = part('dfplayer', dfplayer(pcbG)); dfp.position.set(12, 0.8, -22);
 cyl(5, 5, 20, std(0x24282e, 0.4, 0.4), 22, 11, 14, pcbG, 20);                    // tụ 1000 µF nguồn servo
 cyl(4, 4, 13, std(0x24282e, 0.4, 0.4), 22, 7.5, 28, pcbG, 20);
 for (let i = 0; i < 7; i++) box(5, 9, 7.6, std(0x2fa35a, 0.5), 30, 5.3, -36 + i * 9.5, pcbG, 0.4);   // cầu đấu 2–3 chân
-for (let i = 0; i < 6; i++) box(2.5, 8, 2.5 * 4, M.header, -32, 4.8, -30 + i * 12, pcbG, 0);         // header ra RC522, IR, loa…
+for (let i = 0; i < 6; i++) box(2.5, 8, 2.5 * 4, M.header, -32, 4.8, -30 + i * 12, pcbG, 0);         // header ra RC522, IR, còi, LED…
 const buck = part('buck', buckModule(bay)); buck.position.set(-150, -40, -190);
 // công tắc + jack DC lộ ra mặt sau đế
 box(14, 9, 6, std(0x111214, 0.6), -122, -25, -225.5, bay, 1);
 box(10, 6, 2, std(0xd32f2f, 0.4), -122, -25, -228.5, bay, 0.5);
-// nắp thăm dưới đáy (mở để nạp code / thay thẻ nhớ)
+// nắp thăm dưới đáy (mở để kiểm tra, sửa bo chính)
 const hatch = box(110, 1, 130, std(0x857a68, 0.7), 0, -48.6, 5, baseG, 0);
 
 // ---------- 5. ĐƯỜNG DÂY ----------
@@ -411,10 +390,9 @@ function wire(points, color, r = 1.3) {
 }
 // nguồn 12 V → mạch hạ áp → bo chính (5 V)
 wire([[-150, -32, -160], [-150, -14, -120], [-60, -14, -60], [-35, -28, -25]], W_COL.power, 1.8);
-// bo chính → chốt: RC522 ×2 (SPI), WS2812, loa, còi, IR xe tới (lên qua lỗ Ø 16 ở sàn chốt)
+// bo chính → chốt: RC522 ×2 (SPI), WS2812, còi, IR xe tới (lên qua lỗ Ø 16 ở sàn chốt)
 wire([[0, -24, 0], [0, -6, 10], [1, 22, 10], [10, 50, 10], [39, 85, 10]], W_COL.spi);
 wire([[2, -24, 0], [2, -6, 10], [-1, 22, 10], [-10, 50, 10], [-39, 85, 10]], W_COL.spi);
-wire([[-3, -24, 2], [-3, -6, 12], [-3, 22, 14], [-2, 40, 36], [0, 51, 40]], W_COL.signal, 1);
 wire([[4, -24, 2], [4, -6, 12], [3, 22, 14], [-15, 70, 36], [-25, 93, 38]], W_COL.signal, 1);
 [1, -1].forEach((s) => { wire([[s * 3, 22, 8], [s * 15, 26, 8], [s * 28, 27, 10]], W_COL.signal, 1); wire([[s * 2, 30, 10], [s * 28, 95, 10], [s * 43, 111, 10]], W_COL.signal, 0.8); });
 // bo chính → tủ barie (servo 3 dây + IR an toàn), lên qua lỗ sàn tủ
@@ -511,8 +489,8 @@ const LABEL_DEFS = [
   ['5', 'Đèn LED chiếu biển số', [40, 50, 185], ['persp', 'camera']],
   ['6', 'IR xe tới (FC-51)', [72, 38, 10], ['booth']],
   ['7', 'IR an toàn dưới cần (FC-51)', [72, 30, -130], ['barrier']],
-  ['8', 'Loa 3 W + còi', [0, 60, 72], ['booth']],
-  ['9', 'Bo chính: ESP32 + DFPlayer', [0, -12, 5], ['bay']],
+  ['8', 'Còi (module chủ động)', [-25, 66, 72], ['booth']],
+  ['9', 'Bo chính: ESP32', [0, -12, 5], ['bay']],
   ['10', 'Mạch hạ áp 12 V → 5 V', [-200, -10, -150], ['bay']],
   ['11', 'Jack DC, công tắc, cổng USB nạp code', [-40, -40, -250], ['bay']],
 ];
@@ -580,10 +558,10 @@ window.setView = setView;
 // ghi chú lắp ráp cho từng góc nhìn
 const NOTES = {
   persp: 'Vỏ mô hình theo tỉ lệ 1:10, linh kiện điện tử vẽ đúng kích thước thật. Bấm một linh kiện trong bảng để xem vị trí lắp.',
-  booth: '<b>Lắp chốt:</b> 2 RC522 dán mặt trong 2 vách bên (mica 3 mm, RC522 đọc xuyên được tới ~3 cm), tâm cao 70 mm. LED WS2812 khoét lỗ Ø 6 ngay trên mặt đọc thẻ. Loa bắt 2 vít vào vách trước, khoét 12 khe 4 × 22 mm. IR xe tới gắn ở chân vách, đầu LED thò ra ngoài 3 mm. Dây đi qua lỗ Ø 16 ở sàn xuống đế.',
+  booth: '<b>Lắp chốt:</b> 2 RC522 dán mặt trong 2 vách bên (mica 3 mm, RC522 đọc xuyên được tới ~3 cm), tâm cao 70 mm. LED WS2812 khoét lỗ Ø 6 ngay trên mặt đọc thẻ. Còi gắn mặt trong vách trước, khoét lỗ Ø 6 cho tiếng còi. IR xe tới gắn ở chân vách, đầu LED thò ra ngoài 3 mm. Dây đi qua lỗ Ø 16 ở sàn xuống đế.',
   barrier: '<b>Lắp tủ barie:</b> khoét vách phía làn lỗ 41 × 20 mm ở độ cao 70 mm so với mặt đảo; đẩy đầu servo qua lỗ, bắt 4 vít M3 qua tai servo vào vách. Cần barie (mica 8 × 4 × 150) bắt 2 vít vào cánh tay servo. IR an toàn thò qua lỗ ở chân tủ, cao 27 mm so với mặt đường, chỉnh biến trở để thấy xe trong khoảng 15 cm.',
   camera: '<b>Lắp cột camera:</b> ống nhôm Ø 12 cao 50 mm, dây 5 V/GND đi trong ống. Cột ở mép đảo, sau chỗ xe dừng 116 mm; ESP32-CAM đứng trong hộp mica 34 × 50 × 28 mm, tâm cao 97 mm, xoay chéo khoảng 36° vào đuôi xe. Đèn LED đặt trên tay đỡ lùi sau camera 30 mm và thấp hơn 38 mm, để ánh phản quang của biển số không dội thẳng vào ống kính. Che đèn flash có sẵn trên ESP32-CAM.',
-  bay: '<b>Khoang điện:</b> đế cao 48 mm (mặt 5 mm + khung 40 mm + đáy 3 mm). Bo chính 7 × 9 cm đặt ngay dưới chốt để dây SPI tới RC522 ngắn hơn 20 cm. Mạch hạ áp, jack DC 12 V, công tắc và cổng USB nối dài (để nạp code) nằm ở mặt sau. Nắp thăm 110 × 130 mm dưới đáy để thay thẻ nhớ DFPlayer.',
+  bay: '<b>Khoang điện:</b> đế cao 48 mm (mặt 5 mm + khung 40 mm + đáy 3 mm). Bo chính 7 × 9 cm đặt ngay dưới chốt để dây SPI tới RC522 ngắn hơn 20 cm. Mạch hạ áp, jack DC 12 V, công tắc và cổng USB nối dài (để nạp code) nằm ở mặt sau. Nắp thăm 110 × 130 mm dưới đáy để kiểm tra, sửa bo chính.',
   front: 'Hình chiếu đứng theo phương pháp chiếu góc thứ nhất; kích thước tính bằng mm so với mặt đường (mặt trên đế).',
   top: 'Hình chiếu bằng; kích thước ngoài đế 560 × 450 mm.',
   iso: 'Hình chiếu trục đo, vỏ trong suốt để thấy vị trí linh kiện và đường dây.',
@@ -596,8 +574,6 @@ const BOM = [
   ['rc522', 'RFID RC522 + thẻ MIFARE', '2', '60 × 40', 'Mặt trong 2 vách bên chốt', 'booth'],
   ['mg996r', 'Servo MG996R', '2', '40,7 × 19,7 × 42,9', 'Trong tủ barie, trục cao 85 mm', 'barrier'],
   ['fc51', 'Cảm biến hồng ngoại FC-51', '4', '31 × 14', '2 ở chân chốt (xe tới), 2 ở chân tủ barie (an toàn)', 'booth'],
-  ['dfplayer', 'DFPlayer Mini', '1', '20 × 20', 'Trên bo chính', 'bay'],
-  ['speaker', 'Loa hộp 3 W', '1', '≈ 70 × 30 × 16', 'Vách trước chốt', 'booth'],
   ['buzzer', 'Module còi chủ động', '1', '33 × 13', 'Vách trước chốt', 'booth'],
   ['ledbar', 'Đèn LED USB (cắt đầu cắm)', '2', '≈ 60 × 13', 'Tay đỡ trên cột camera', 'camera'],
   ['buck', 'Mạch hạ áp DC-DC ra 5 V', '1', '≈ 62 × 27', 'Mặt sau khoang điện', 'bay'],

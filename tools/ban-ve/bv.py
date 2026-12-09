@@ -68,7 +68,7 @@ def bv01():
     B(*q(495, 365), tx + 112, ty - 96, '7')
     B(*q(330, 43), tx + 85, ty + 4, '9')
     # hình minh hoạ
-    img(sh, '/home/claude/draw/img_persp.png', 172, 100, 98, 72)
+    img(sh, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'img_persp.png'), 172, 100, 98, 72)
     sh.rect(172, 100, 98, 72, sw=W_THIN)
     sh.text(221, 177, 'Hình minh hoạ (không theo tỉ lệ)', size=2.6, anchor='middle', italic=True)
     # bảng kê
@@ -87,15 +87,13 @@ def bv01():
         ['11', 'Đầu đọc RC522 + thẻ', '2', '60 × 40', 'BV-04, 10'],
         ['12', 'ESP32-CAM OV2640', '2', '27 × 40,5 × 4,5', 'BV-07, 10'],
         ['13', 'Cảm biến IR FC-51', '4', '31,3 × 14,2 × 6,6', 'BV-04, 06'],
-        ['14', 'Loa 3 W 4 Ω', '1', '70 × 31 × 16,8', 'BV-04'],
-        ['15', 'Module còi chủ động', '1', '34,3 × 13,3 × 11,5', 'BV-04'],
-        ['16', 'LED WS2812 bo Ø10', '2', '—', 'BV-04'],
-        ['17', 'Bo mạch chính', '1', 'PCB đục lỗ 70 × 90, 2 mặt', 'BV-08'],
-        ['18', 'ESP32 DevKit 38 chân', '1', '55 × 28', 'BV-08, 10'],
-        ['19', 'DFPlayer Mini + thẻ nhớ', '1', '20 × 20', 'BV-08'],
-        ['20', 'Mạch hạ áp 12 → 5 V 5 A', '1', 'XY-3606, ≈ 63 × 27', 'BV-03'],
-        ['21', 'Adapter 12 V 3 A, jack 5,5/2,1', '1', '—', 'BV-03, 09'],
-        ['22', 'Công tắc bập bênh KCD1', '1', 'Lỗ khoét 19 × 13', 'BV-03'],
+        ['14', 'Module còi chủ động', '1', '34,3 × 13,3 × 11,5', 'BV-04'],
+        ['15', 'LED WS2812 bo Ø10', '2', '—', 'BV-04'],
+        ['16', 'Bo mạch chính', '1', 'PCB đục lỗ 70 × 90, 2 mặt', 'BV-08'],
+        ['17', 'ESP32 DevKit 38 chân', '1', '55 × 28', 'BV-08, 10'],
+        ['18', 'Mạch hạ áp 12 → 5 V 5 A', '1', 'XY-3606, ≈ 63 × 27', 'BV-03'],
+        ['19', 'Adapter 12 V 3 A, jack 5,5/2,1', '1', '—', 'BV-03, 09'],
+        ['20', 'Công tắc bập bênh KCD1', '1', 'Lỗ khoét 19 × 13', 'BV-03'],
     ]
     sh.text(278, 13, 'BẢNG KÊ CHI TIẾT VÀ LINH KIỆN', size=3.2, weight='bold')
     sh.table(278, 16, cols, rows, rh=5.2, size=2.5)
@@ -178,7 +176,7 @@ def bv02():
     sh.text(328, 13, 'TOẠ ĐỘ TÂM CÁC CHI TIẾT (gốc O)', size=3, weight='bold')
     y = sh.table(328, 16, cols, rows, rh=5, size=2.4)
     cols2 = [('Lỗ', 8), ('Ø', 9), ('Vị trí', 22), ('Dây đi qua', 46)]
-    rows2 = [['H1', 'Ø16', 'tâm chốt', 'SPI ×2, loa, còi, LED, IR ×2'], ['H2', 'Ø12', 'tâm tủ vào', 'servo, IR an toàn'],
+    rows2 = [['H1', 'Ø16', 'tâm chốt', 'SPI ×2, còi, LED, IR ×2'], ['H2', 'Ø12', 'tâm tủ vào', 'servo, IR an toàn'],
              ['H3', 'Ø12', 'tâm tủ ra', 'servo, IR an toàn'], ['H4', 'Ø8', 'tâm cột K1', '5 V, GND camera + đèn'],
              ['H5', 'Ø8', 'tâm cột K2', '5 V, GND camera + đèn']]
     sh.text(328, y + 7, 'LỖ ĐI DÂY XUYÊN ĐẢO VÀ MẶT ĐẾ', size=3, weight='bold')
@@ -275,7 +273,7 @@ def bv03():
     sh.leader(nx + 19, ny + 9, nx + 30, ny + 18, '4 vít M3 × 8', size=2.3)
     notes(sh, 200, 205, 'GHI CHÚ', [
         'Mặt đế Formex 5 mm 560 × 450; khung bao và 2 sườn Formex 5 mm cao 40, dán keo + vít M3 × 12 mỗi 100 mm.',
-        'Đáy MDF 3 mm bắt vít M3 × 8 vào khung, có nắp thăm 110 × 130 dưới bo chính để thay thẻ nhớ DFPlayer.',
+        'Đáy MDF 3 mm bắt vít M3 × 8 vào khung, có nắp thăm 110 × 130 dưới bo chính để kiểm tra, thay ESP32 mà không tháo đế.',
         'Rãnh đi dây trên sườn: 24 × 15, cạnh dưới cách đáy 0 (dây nằm trên đáy).',
         'Mạch hạ áp đặt sát mặt sau, jack DC thò qua lỗ Ø8; nguồn 12 V vào → 5 V ra cầu đấu bo chính bằng dây 20 AWG.',
         'Bo chính bắt 4 trụ đồng M3 × 6 xuống đáy, ngay dưới chốt để dây SPI tới RC522 ngắn hơn 20 cm.',
@@ -340,10 +338,7 @@ def bv04():
     k = 0.5
     fx, fy = 84, 135          # hình chiếu đứng (nhìn từ đường)
     ortho(sh, BOOTH, 'front', fx, fy, k)
-    # chi tiết trên vách trước: lưới loa, lỗ còi
-    for i in range(12):
-        cx = -27.5 + i * 5
-        sh.rect(fx + (cx - 1) * k, fy - 47 * k, 2 * k, 22 * k, sw=W_THIN, rx=0.5)
+    # chi tiết trên vách trước: lỗ còi
     sh.circle(fx - 25 * k, fy - 78 * k, 3 * k, sw=W_THIN); sh.cross(fx - 25 * k, fy - 78 * k, 3 * k)
     sh.text(fx, fy - 210 * k, 'BÃI GIỮ XE · PARKING', size=2.4, anchor='middle', weight='bold')
     sh.label(fx, 14, 'HÌNH CHIẾU ĐỨNG')
@@ -390,27 +385,23 @@ def bv04():
         # WS2812
         sh.rect(dx + (s_ * 42 - (1.2 if s_ > 0 else 0)) * k, dy - 99 * k, 1.2 * k, 10 * k, sw=W_THICK, fill='#fff')
     sh.rect(dx - 45 * k, dy - 98 * k, 90 * k, 92 * k, sw=W_THIN)          # vách trước phía sau
-    sh.rect(dx - 35 * k, dy - 51.5 * k, 70 * k, 31 * k, sw=W_THICK, fill='#fff')   # loa
-    sh.circle(dx, dy - 36 * k, 12 * k, sw=W_THIN)
     sh.rect(dx + (-25 - 17) * k, dy - 84.5 * k, 34.3 * k, 13.3 * k, sw=W_THICK, fill='#fff')  # còi
     sh.circle(dx - 25 * k, dy - 78 * k, 6 * k, sw=W_THIN)
     sh.circle(dx, dy - 3 * k, 8 * k, sw=W_THIN, kind='hidden')
     B = sh.balloon
     B(dx + 41 * k, dy - 68 * k, dx + 32, dy - 52, '11')
-    B(dx + 30 * k, dy - 36 * k, dx + 32, dy - 30, '14')
-    B(dx - 25 * k, dy - 78 * k, dx - 32, dy - 52, '15')
+    B(dx - 25 * k, dy - 78 * k, dx - 32, dy - 52, '14')
     B(dx - 30 * k, dy - 12 * k, dx - 36, dy - 8, '13')
-    B(dx + 42 * k, dy - 94 * k, dx + 32, dy - 62, '16')
+    B(dx + 42 * k, dy - 94 * k, dx + 32, dy - 62, '15')
     sh.k = k
-    sh.dv(dx + 49 * k, dy - 36 * k, dy, 14, '36'); sh.dv(dx + 49 * k, dy - 78 * k, dy, 20, '78')
+    sh.dv(dx + 49 * k, dy - 78 * k, dy, 14, '78')
     sh.dh(dx - 25 * k, dx, dy - 98 * k, -4, '25')
     # bảng bố trí linh kiện
     cols = [('VT', 7), ('Linh kiện', 30), ('Gắn vào', 30), ('Toạ độ / cách gắn', 50)]
     rows = [['11', 'RC522 (×2)', 'mặt trong 2 vách bên', 'tâm cao 68, giữa vách; băng keo xốp 2 mặt dày 1, mặt anten áp vách'],
-            ['16', 'WS2812 Ø10 (×2)', 'mặt trong 2 vách bên', 'tâm lỗ Ø5 cao 94, giữa vách; keo nến'],
+            ['15', 'WS2812 Ø10 (×2)', 'mặt trong 2 vách bên', 'tâm lỗ Ø5 cao 94, giữa vách; keo nến'],
             ['13', 'IR FC-51 xe tới (×2)', 'chân 2 vách bên', 'LED thò qua khe 15 × 7 cao 12; bắt 1 vít M3 vào ke'],
-            ['14', 'Loa 3 W', 'mặt trong vách trước', 'tâm cao 36, giữa vách; băng keo xốp 2 mặt quanh viền loa'],
-            ['15', 'Module còi', 'mặt trong vách trước', 'lỗ Ø6 tâm cao 78, lệch trái 25; còi áp lỗ'],
+            ['14', 'Module còi', 'mặt trong vách trước', 'lỗ Ø6 tâm cao 78, lệch trái 25; còi áp lỗ, băng keo xốp 2 mặt'],
             ['—', 'Bó dây', 'sàn chốt', 'xuống đế qua lỗ H1 Ø16 tại tâm']]
     sh.text(250, 13, 'BỐ TRÍ LINH KIỆN TRONG CHỐT', size=3.2, weight='bold')
     y = sh.table(250, 16, cols, rows, rh=5, size=2.45)
@@ -429,12 +420,10 @@ def bv04():
 def bv05():
     sh = sheet(5, 'CHỐT NHÂN VIÊN – KHAI TRIỂN TẤM CẮT MICA', '1:1', 'Mica 3 mm, mica trong 2 mm')
     k = 1
-    slots = [('slot', 45 - 27.5 + i * 5, 30, 2, 22) for i in range(12)]
-    X, Y = panel(sh, 26, 22, 90, 92, k, 'P1 – Vách trước', 1, '', slots + [('hole', 20, 72, 6), ('mark', 45, 30, 70, 31, '')])
-    sh.k = 1; sh.dv(X(20), Y(72), Y(0), -9, '72'); sh.dv(X(10), Y(30), Y(0), -4, '30')
-    sh.text(X(45), Y(12), 'viền loa 70 × 31 (mặt trong)', size=2.2, anchor='middle')
+    X, Y = panel(sh, 26, 22, 90, 92, k, 'P1 – Vách trước', 1, '', [('hole', 20, 72, 6)])
+    sh.k = 1; sh.dv(X(20), Y(72), Y(0), -9, '72')
     sh.dh(X(0), X(20), Y(72), -8, '20')
-    sh.leader(X(45), Y(41), X(52), Y(85), '12 khe 2 × 22, bước 5', size=2.3)
+    sh.leader(X(20) + 2.1, Y(72) + 2.1, X(40), Y(50), 'lỗ Ø6 còi', size=2.3)
     X, Y = panel(sh, 132, 22, 90, 92, k, 'P2 – Vách sau (tháo được)', 1, '', [('hole', 5, 5, 3.2), ('hole', 85, 5, 3.2), ('hole', 5, 87, 3.2), ('hole', 85, 87, 3.2)])
     sh.leader(X(85), Y(87), X(60), Y(70), '4 lỗ Ø3,2 cách mép 5', size=2.3)
     X, Y = panel(sh, 238, 22, 94, 92, k, 'P3 – Vách bên làn ra (P4 làn vào: đối xứng)', 2, '',
@@ -663,7 +652,7 @@ def bv07():
 # =====================================================================================
 ESP_L = ['CLK', 'SD0', 'SD1', '15', '2', '0', '4', '16', '17', '5', '18', '19', 'GND', '21', 'RX', 'TX', '22', '23', 'GND']
 ESP_R = ['5V', 'GND', 'SD3', 'SD2', '13', 'GND', '12', '14', '27', '26', '25', '33', '32', '35', '34', '39', '36', 'EN', '3V3']
-USED = {'4', '5', '13', '14', '16', '17', '18', '19', '23', '25', '26', '27', '34', '35', '36', '39', '5V', '3V3', 'GND'}
+USED = {'4', '5', '13', '14', '18', '19', '23', '25', '26', '27', '34', '35', '36', '39', '5V', '3V3', 'GND'}
 def bv08():
     sh = sheet(8, 'BO MẠCH CHÍNH – BỐ TRÍ LINH KIỆN TRÊN PCB ĐỤC LỖ', '2:1', 'PCB đục lỗ 2 mặt 70 × 90')
     k = 2
@@ -690,16 +679,6 @@ def bv08():
             used = lab in USED
             sh.rect(X(col(c)) - 1.9, Y(yy) - 1.9, 3.8, 3.8, sw=W_THIN, fill='#222' if used else '#fff')
             sh.text(X(col(c)) + side * 3.2, Y(yy) + 0.9, lab, size=2.0, anchor='start' if side > 0 else 'end', weight='bold' if used else 'normal')
-    # DFPlayer
-    sh.rect(X(47.6), Y(34.6), 20 * k, 20 * k, sw=W_THICK, kind='phantom')
-    sh.text(X(57.6), Y(25.3), 'DFPlayer', size=2.5, anchor='middle', weight='bold')
-    DF_L = ['VCC', 'RX', 'TX', 'DACR', 'DACL', 'SPK1', 'GND', 'SPK2']; DF_R = ['BUSY', 'USB−', 'USB+', 'AD2', 'AD1', 'IO2', 'GND', 'IO1']
-    for i in range(8):
-        yy = col(13 - i)
-        for c, lab, side in ((19, DF_L[i], 1), (26, DF_R[i], -1)):
-            used = lab in ('VCC', 'RX', 'TX', 'SPK1', 'SPK2', 'GND')
-            sh.rect(X(col(c)) - 1.9, Y(yy) - 1.9, 3.8, 3.8, sw=W_THIN, fill='#222' if used else '#fff')
-            sh.text(X(col(c)) + side * 3.0, Y(yy) + 0.9, lab, size=1.9, anchor='start' if side > 0 else 'end')
     # cầu đấu vít KF301 5,08 dọc mép dưới
     TB = [('J1', ['+5V', 'GND'], 'NGUỒN 5 V'), ('J2', ['+5V', 'GND', 'S'], 'SERVO VÀO'), ('J3', ['+5V', 'GND', 'S'], 'SERVO RA'),
           ('J4', ['+5V', 'GND'], 'CAM VÀO'), ('J5', ['+5V', 'GND'], 'CAM RA')]
@@ -717,12 +696,12 @@ def bv08():
         sh.circle(X(u), Y(v), 5 * k, sw=W_THICK); sh.text(X(u), Y(v) + 1, f'{n} 1000 µF', size=2, anchor='middle')
     sh.rect(X(36), Y(22), 6 * k, 8 * k, sw=W_THICK, rx=2); sh.text(X(39), Y(17) + 0.8, 'F1', size=2, anchor='middle')
     sh.text(X(39), Y(13.4) + 0.8, '4 A', size=1.9, anchor='middle')
-    for (u, v, n) in ((53, 37.5, 'R1 1k'), (63, 37.5, 'R2 330')):
+    for (u, v, n) in ((63, 37.5, 'R1 330'),):
         sh.rect(X(u - 3), Y(v + 1), 6 * k, 2 * k, sw=W_THICK); sh.text(X(u), Y(v + 2.2), n, size=1.9, anchor='middle')
     # header đực 2,54 mép trái
     HDR = [('H1', 26, ['SS', 'SCK', 'MOSI', 'MISO', 'RST', 'GND', '3V3'], 'RC522 VÀO | RA'),
            ('H2', 18, ['VCC', 'GND', 'OUT', 'VCC', 'GND', 'OUT'], 'IR TỚI | IR AN TOÀN'),
-           ('H3', 12, ['SPK+', 'SPK−', 'GND', 'DIN'], 'LOA, CÒI, LED')]
+           ('H3', 12, ['VCC', 'GND', 'I/O | DIN'], 'CÒI | LED')]
     for name, r0, labs, title in HDR:
         for i, lb in enumerate(labs):
             for c in (1, 2):
@@ -742,18 +721,15 @@ def bv08():
             ['IR xe tới vào / ra', 'GPIO34 / GPIO36', 'H2 OUT hàng 1 (vào), hàng 2 (ra)', 'chân chỉ vào'],
             ['IR an toàn vào / ra', 'GPIO35 / GPIO39', 'H2 OUT', 'chân chỉ vào'],
             ['Servo vào / ra', 'GPIO25 / GPIO26', 'J2 S / J3 S', 'PWM 50 Hz'],
-            ['DFPlayer RX', 'GPIO17 (TX2)', 'qua R1 1 kΩ → DF RX', 'giảm nhiễu'],
-            ['DFPlayer TX', 'GPIO16 (RX2)', 'DF TX', ''],
-            ['Loa', '—', 'DF SPK1, SPK2 → H3 SPK+, SPK−', 'loa 4–8 Ω, ≤ 3 W'],
-            ['Còi', 'GPIO14', 'H3 (VCC = 3V3)', 'kích mức thấp'],
-            ['LED WS2812', 'GPIO13', 'qua R2 330 Ω → H3 DIN', 'nối tiếp 2 LED'],
-            ['+5 V', 'VIN', 'J1 → F1 4 A → VIN, J2, J3, J4, J5, DF VCC, LED', 'đường đồng dày, dây 20 AWG'],
-            ['+3V3', '3V3', 'H1, H2 VCC, còi', '≤ 200 mA'],
+            ['Còi', 'GPIO14', 'H3 hàng 1 I/O (VCC = 3V3)', 'kích mức thấp'],
+            ['LED WS2812', 'GPIO13', 'qua R1 330 Ω → H3 hàng 2 DIN (VCC = 5 V)', 'nối tiếp 2 LED'],
+            ['+5 V', 'VIN', 'J1 → F1 4 A → VIN, J2, J3, J4, J5, H3 VCC LED', 'đường đồng dày, dây 20 AWG'],
+            ['+3V3', '3V3', 'H1, H2 VCC, H3 VCC còi', '≤ 200 mA'],
             ['GND', 'GND', 'chung toàn bộ', '']]
     sh.text(212, 13, 'BẢNG NỐI DÂY TRÊN BO', size=3.2, weight='bold')
     y = sh.table(212, 16, cols, rows, rh=5, size=2.3)
     notes(sh, 212, y + 8, 'YÊU CẦU KỸ THUẬT', [
-        'Hàn header cái cho ESP32 và DFPlayer để thay được; không hàn trực tiếp module.',
+        'Hàn header cái cho ESP32 để thay được; không hàn trực tiếp module.',
         'Khoảng cách 2 hàng chân ESP32: 25,4 (loại rộng) hoặc 22,86 (loại hẹp) – đo bo thật, nếu 22,86 dời hàng phải sang trái 1 lỗ.',
         'Đường +5 V và GND tới J2, J3 đi dây đồng 0,8 mm hoặc dây 20 AWG ở mặt dưới; C1, C2 đặt sát J2, J3.',
         'Bo bắt 4 trụ đồng M3 × 6 tại 4 góc (cách mép 3), mặt hàn quay xuống đáy đế.',
@@ -797,12 +773,11 @@ def bv09():
     yy = 118
     for t, net in (('IR XE TỚI VÀO', 'IRT_V'), ('IR XE TỚI RA', 'IRT_R'), ('IR AN TOÀN VÀO', 'IRA_V'), ('IR AN TOÀN RA', 'IRA_R')):
         comp(sh, 40, yy, 34, t, [('VCC', '+3V3'), ('GND', 'GND'), ('OUT', net)], 'r', None); yy += 25
-    comp(sh, 40, yy, 34, 'MODULE CÒI', [('VCC', '+3V3'), ('GND', 'GND'), ('I/O', 'COI')], 'r', 'kêu khi I/O = 0')
     # ESP32
     ex, ey = 168, 14
     left = [('GPIO5', 'SS_V'), ('GPIO4', 'SS_R'), ('GPIO18', 'SCK'), ('GPIO23', 'MOSI'), ('GPIO19', 'MISO'), ('GPIO27', 'RST'),
             ('GPIO34', 'IRT_V'), ('GPIO36', 'IRT_R'), ('GPIO35', 'IRA_V'), ('GPIO39', 'IRA_R'), ('GPIO14', 'COI'), ('3V3', '+3V3')]
-    right = [('GPIO25', 'SV_V'), ('GPIO26', 'SV_R'), ('GPIO17 TX2', 'TX2'), ('GPIO16 RX2', 'DF_TX'), ('GPIO13', 'LED'), ('VIN', '+5V'), ('GND', 'GND')]
+    right = [('GPIO25', 'SV_V'), ('GPIO26', 'SV_R'), ('GPIO13', 'LED'), ('VIN', '+5V'), ('GND', 'GND')]
     h = 8 + max(len(left), len(right)) * 5
     sh.rect(ex, ey, 46, h, sw=0.7, fill='#fff')
     sh.text(ex + 23, ey + 4.5, 'ESP32 DevKit 38 chân', size=2.7, anchor='middle', weight='bold')
@@ -810,27 +785,15 @@ def bv09():
         py = ey + 10 + i * 5; sh.text(ex + 1.2, py + 0.9, pn, size=2.2); sh.line(ex - 10, py, ex, py, w=W_THICK); tag(sh, ex - 10, py, net, -1)
     for i, (pn, net) in enumerate(right):
         py = ey + 10 + i * 5; sh.text(ex + 46 - 1.2, py + 0.9, pn, size=2.2, anchor='end'); sh.line(ex + 46, py, ex + 56, py, w=W_THICK); tag(sh, ex + 56, py, net, 1)
-    # bên phải: servo, DFPlayer, LED
+    # bên phải: servo, LED, còi
     rx = 262
     comp(sh, rx, 14, 34, 'SERVO MG996R VÀO', [('S (cam)', 'SV_V'), ('+ (đỏ)', '+5V'), ('− (nâu)', 'GND')], 'l')
     comp(sh, rx, 42, 34, 'SERVO MG996R RA', [('S (cam)', 'SV_R'), ('+ (đỏ)', '+5V'), ('− (nâu)', 'GND')], 'l')
-    p = comp(sh, rx, 70, 34, 'DFPLAYER MINI', [('RX', None), ('TX', 'DF_TX'), ('VCC', '+5V'), ('GND', 'GND'), ('SPK1', None), ('SPK2', None)], 'l')
-    # R1 giữa TX2 và RX
-    x0, y0 = p['RX']
-    sh.rect(x0 - 12, y0 - 1.3, 7, 2.6, sw=W_THICK, fill='#fff'); sh.text(x0 - 8.5, y0 - 2.2, 'R1 1k', size=1.9, anchor='middle')
-    sh.line(x0 - 5, y0, x0, y0, w=W_THICK); sh.line(x0 - 16, y0, x0 - 12, y0, w=W_THICK); tag(sh, x0 - 16, y0, 'TX2', -1)
-    # loa
-    s1, s2 = p['SPK1'], p['SPK2']
-    lx = rx + 52
-    sh.line(rx + 34, s1[1], lx, s1[1], w=W_THICK); sh.line(rx + 34, s2[1], lx, s2[1], w=W_THICK)
-    sh.rect(lx, s1[1] - 2, 5, s2[1] - s1[1] + 4, sw=W_THICK, fill='#fff')
-    sh.poly([(lx + 5, s1[1] - 2), (lx + 11, s1[1] - 6), (lx + 11, s2[1] + 6), (lx + 5, s2[1] + 2)], sw=W_THICK)
-    sh.text(lx + 14, (s1[1] + s2[1]) / 2 + 1, 'LOA 3 W 4 Ω', size=2.2)
-    # chú ý: SPK nằm phía phải hộp, vẽ lại dây ra phải
-    q = comp(sh, rx, 116, 34, 'WS2812 VÀO', [('DIN', None), ('5V', '+5V'), ('GND', 'GND'), ('DOUT', None)], 'l')
-    r = comp(sh, rx, 148, 34, 'WS2812 RA', [('DIN', None), ('5V', '+5V'), ('GND', 'GND')], 'l')
+    q = comp(sh, rx, 70, 34, 'WS2812 VÀO', [('DIN', None), ('5V', '+5V'), ('GND', 'GND'), ('DOUT', None)], 'l')
+    r = comp(sh, rx, 102, 34, 'WS2812 RA', [('DIN', None), ('5V', '+5V'), ('GND', 'GND')], 'l')
+    comp(sh, rx, 134, 34, 'MODULE CÒI', [('VCC', '+3V3'), ('GND', 'GND'), ('I/O', 'COI')], 'l', 'kêu khi I/O = 0')
     x0, y0 = q['DIN']
-    sh.rect(x0 - 12, y0 - 1.3, 7, 2.6, sw=W_THICK, fill='#fff'); sh.text(x0 - 8.5, y0 - 2.2, 'R2 330', size=1.9, anchor='middle')
+    sh.rect(x0 - 12, y0 - 1.3, 7, 2.6, sw=W_THICK, fill='#fff'); sh.text(x0 - 8.5, y0 - 2.2, 'R1 330', size=1.9, anchor='middle')
     sh.line(x0 - 5, y0, x0, y0, w=W_THICK); sh.line(x0 - 16, y0, x0 - 12, y0, w=W_THICK); tag(sh, x0 - 16, y0, 'LED', -1)
     a, b = q['DOUT'], r['DIN']
     sh.line(a[0], a[1], a[0] - 4, a[1], w=W_THICK); sh.line(a[0] - 4, a[1], a[0] - 4, b[1], w=W_THICK); sh.line(a[0] - 4, b[1], b[0], b[1], w=W_THICK)
@@ -863,7 +826,7 @@ def bv09():
     notes(sh, 262, 226, 'GHI CHÚ', [
         'Nối theo nhãn mạng: các đầu cùng tên là cùng một dây. Mũi nhãn chỉ chiều tín hiệu.',
         'RC522, IR, còi dùng 3,3 V; không cấp 5 V cho RC522.',
-        'Servo, DFPlayer, LED, ESP32-CAM lấy 5 V từ mạch hạ áp, không lấy từ chân 5V của ESP32.',
+        'Servo, LED, ESP32-CAM lấy 5 V từ mạch hạ áp, không lấy từ chân 5V của ESP32.',
         'GND của mọi khối nối chung tại J1.',
         'Màu dây: đỏ +5 V, cam +3V3, đen GND, vàng tín hiệu, xanh dương SPI.',
     ], size=2.3, width=150)
@@ -909,12 +872,6 @@ def bv10():
     sh.rect(x + 4, y + 22, 19, 14, sw=W_THIN)
     sh.dh(x, x + 27, y + 40.5, 5, '27'); sh.dv(x + 27, y, y + 40.5, 5, '40,5')
     sh.text(x, y + 52, 'dày 4,5 (±0,2)', size=2.3)
-    # DFPlayer
-    x, y = 350, 26; title(x, y - 4, 'DFPlayer Mini')
-    sh.rect(x, y, 20, 20, sw=W_THICK); sh.rect(x + 3, y + 2, 14, 12, sw=W_THIN)
-    for i in range(8): sh.circle(x + 1.3, y + 1.2 + i * 2.54, 0.5, sw=W_THIN); sh.circle(x + 18.7, y + 1.2 + i * 2.54, 0.5, sw=W_THIN)
-    sh.dh(x, x + 20, y + 20, 5, '20'); sh.dv(x + 20, y, y + 20, 5, '20')
-    sh.text(x, y + 32, 'dày ≈ 5', size=2.3)
     # FC-51
     x, y = 30, 100; title(x, y - 4, 'Cảm biến IR FC-51')
     sh.rect(x, y, 31.3, 14.2, sw=W_THICK)
@@ -928,19 +885,14 @@ def bv10():
     sh.circle(x + 5, y + 6.65, 1.3, sw=W_THIN)
     sh.dh(x, x + 34.3, y + 13.3, 5, '34,3'); sh.dv(x + 34.3, y, y + 13.3, 5, '13,3')
     sh.text(x, y + 25, 'cao 11,5; lỗ Ø2,6', size=2.3)
-    # loa
-    x, y = 150, 100; title(x, y - 4, 'Loa hộp 3 W')
-    sh.rect(x, y, 70, 31, sw=W_THICK); sh.circle(x + 35, y + 15.5, 12, sw=W_THIN)
-    sh.dh(x, x + 70, y + 31, 5, '70'); sh.dv(x + 70, y, y + 31, 5, '31')
-    sh.text(x, y + 43, 'dày 16,8; 4 Ω; dán bằng băng keo xốp', size=2.3)
     # mạch hạ áp
-    x, y = 245, 100; title(x, y - 4, 'Mạch hạ áp XY-3606')
+    x, y = 160, 100; title(x, y - 4, 'Mạch hạ áp XY-3606')
     sh.rect(x, y, 63, 27, sw=W_THICK); sh.rect(x + 22, y + 7, 12, 12, sw=W_THIN)
     sh.rect(x - 2, y + 9, 10, 9, sw=W_THIN); sh.rect(x + 56, y + 7, 9, 13, sw=W_THIN)
     sh.dh(x, x + 63, y + 27, 5, '63'); sh.dv(x + 65, y, y + 27, 4, '≈ 27')
     sh.text(x, y + 39, 'vào 9–36 V, ra 5,2 V 5 A', size=2.3)
     # LED USB
-    x, y = 330, 100; title(x, y - 4, 'Đèn LED USB (đã cắt)')
+    x, y = 260, 100; title(x, y - 4, 'Đèn LED USB (đã cắt)')
     sh.rect(x, y, 60, 13, sw=W_THICK, rx=3)
     for i in range(6): sh.rect(x + 5 + i * 9.2, y + 4, 5, 5, sw=W_THIN)
     sh.dh(x, x + 60, y + 13, 5, '≈ 60'); sh.dv(x + 60, y, y + 13, 5, '≈ 13')
@@ -950,10 +902,8 @@ def bv10():
             ['RFID RC522', '60 × 40 (39,7 × 59,9 × 3,8)', '3,3 V; 13–26 mA; đọc ≈ 25–30 mm', 'protosupplies.com; tinkered.ai; NXP MFRC522'],
             ['ESP32-CAM', '27 × 40,5 × 4,5 (±0,2)', '4,75–5,25 V', 'Ai-Thinker ESP32-CAM datasheet'],
             ['ESP32 DevKit 38 chân', '55 × 28; hàng chân 25,4 hoặc 22,86', '5 V qua VIN; ≈ 240 mA khi phát Wi-Fi', 'espboards.dev; esp32.com; Espressif DevKitM-1 PCB'],
-            ['DFPlayer Mini', '20 × 20 × ≈ 5', '3,2–5 V; khuếch đại loa 3 W', 'DFRobot DFR0299 (RS 201-8086)'],
             ['IR FC-51', '31,3 × 14,2 × 6,6', '3,3–5 V; tầm 20–300 mm, góc 35°', 'leap.tardate.com #806; uelectronics.com'],
             ['Module còi chủ động', '34,28 × 13,29 × 11,5', '3,3–5 V; transistor 8550, kích mức thấp', 'techiesms.com; robogears'],
-            ['Loa 3 W', '70 × 31 × 16,8', '4 Ω, 3 W', 'taydaelectronics.com A-6909'],
             ['Mạch hạ áp XY-3606', 'dài 63', 'vào 9–36 V; ra 5,2 V 5 A', 'fut-electronics; electropeak.com'],
             ['PCB đục lỗ 2 mặt', '70 × 90; bước 2,54', '—', 'quy cách thông dụng']]
     sh.text(30, 160, 'THÔNG SỐ CHUẨN VÀ NGUỒN TRA CỨU', size=3.2, weight='bold')
@@ -969,24 +919,24 @@ def bv11():
     cols = [('Vật tư', 48), ('Quy cách', 34), ('SL', 12), ('Dùng cho', 32)]
     rows = [['Vít + đai ốc', 'M3 × 8', '24', 'đáy, vách sau, nắp thăm'], ['Vít + đai ốc', 'M3 × 12', '16', 'servo, khung đế'],
             ['Vít', 'M2 × 6', '4', 'cần barie vào horn'], ['Trụ đồng', 'M3 × 6', '4', 'bo chính'],
-            ['Header cái', '1 × 19 / 1 × 8', '2 / 2', 'ESP32, DFPlayer'], ['Header đực', '2 × 7, 2 × 6, 2 × 4', '1 bộ', 'H1, H2, H3'],
+            ['Header cái', '1 × 19', '2', 'ESP32'], ['Header đực', '2 × 7, 2 × 6, 2 × 3', '1 bộ', 'H1, H2, H3'],
             ['Cầu đấu KF301', '2P / 3P, bước 5,08', '3 / 2', 'J1–J5'], ['Tụ hoá', '1000 µF 10 V', '2', 'C1, C2'],
-            ['Điện trở', '1 kΩ / 330 Ω', '3 / 1', 'R1, Q1 ×2 / R2'], ['Transistor', 'S8050', '2', 'đèn LED camera'],
+            ['Điện trở', '1 kΩ / 330 Ω', '2 / 1', 'Q1 ×2 / R1'], ['Transistor', 'S8050', '2', 'đèn LED camera'],
             ['Cầu chì tự phục hồi', '4 A', '1', 'F1'], ['Dây', '20 AWG đỏ, đen', '2 m', 'nguồn 5 V, servo'],
             ['Dây', '26 AWG 5 màu', '5 m', 'tín hiệu'], ['Ống co nhiệt', 'Ø2, Ø4', '1 bộ', 'mối hàn'],
             ['Ống nhôm', 'Ø12 × 1', '10 cm', 'cột camera'], ['Nhôm hộp vuông', '4 × 4', '50 cm', 'trụ chốt, tay đỡ đèn'],
             ['Que inox', 'Ø5', '15 cm', 'cột đỡ cần'], ['Cáp USB nối dài panel', 'micro-USB 30 cm', '1', 'nạp code từ mặt sau'],
-            ['Thẻ nhớ microSD', '≤ 32 GB, FAT32', '1', 'DFPlayer'], ['Keo, băng keo', 'keo dán mica, băng xốp 2 mặt', '1 bộ', 'dán vỏ, RC522, loa'],
+            ['Keo, băng keo', 'keo dán mica, băng xốp 2 mặt', '1 bộ', 'dán vỏ, RC522, còi'],
             ['Chân cao su', 'Ø20', '4', 'đáy đế'], ['Decal in', 'vạch, chữ, sọc', '1 tờ A3', 'vạch sơn, biển']]
     sh.text(26, 13, 'VẬT TƯ PHỤ', size=3.2, weight='bold')
     y1 = sh.table(26, 16, cols, rows, rh=4.6, size=2.3)
     cols2 = [('Khối', 36), ('Dòng điển hình', 24), ('Dòng lớn nhất', 24), ('Nguồn', 16)]
     rows2 = [['ESP32 (Wi-Fi)', '160 mA', '240 mA', '5 V'], ['ESP32-CAM × 2', '2 × 180', '2 × 310', '5 V'],
-             ['Servo MG996R × 2', '1 × 900 (1 làn)', '2 × 900', '5 V'], ['DFPlayer + loa', '150 mA', '500 mA', '5 V'],
+             ['Servo MG996R × 2', '1 × 900 (1 làn)', '2 × 900', '5 V'],
              ['Đèn LED USB × 2', '2 × 120', '2 × 120', '5 V'], ['WS2812 × 2', '2 × 20', '2 × 60', '5 V'],
-             ['Tổng nhánh 5 V', '≈ 1,9 A', '≈ 3,5 A', 'hạ áp 5 A'],
+             ['Tổng nhánh 5 V', '≈ 1,7 A', '≈ 3,0 A', 'hạ áp 5 A'],
              ['RC522 × 2, IR × 4, còi', '≈ 110 mA', '≈ 150 mA', '3V3 ESP32'],
-             ['Adapter 12 V', '≈ 0,9 A', '≈ 1,6 A', '12 V 3 A']]
+             ['Adapter 12 V', '≈ 0,8 A', '≈ 1,4 A', '12 V 3 A']]
     sh.text(160, 13, 'NGÂN SÁCH NGUỒN', size=3.2, weight='bold')
     y2 = sh.table(160, 16, cols2, rows2, rh=4.8, size=2.3)
     notes(sh, 160, y2 + 6, '', [
@@ -997,9 +947,9 @@ def bv11():
         ('Cắt vật liệu', 'Cắt mica theo BV-05, BV-06, BV-07 (in A3 100 % làm dưỡng); cắt Formex theo BV-02, BV-03.', 'Đủ tấm theo bảng cắt'),
         ('Làm đế', 'Dán khung, sườn; khoan lỗ H1–H5, lỗ jack, công tắc, USB; khoét nắp thăm.', 'Đế phẳng, không vênh > 1'),
         ('Sơn, dán vạch', 'Sơn làn, đảo, vỉa hè; dán decal vạch theo BV-02.', 'Vạch đúng toạ độ ±1'),
-        ('Hàn bo chính', 'Theo BV-08; chưa cắm ESP32, DFPlayer. Cấp 12 V, đo J1 = 5,0–5,3 V.', '5 V đúng cực, không nóng'),
+        ('Hàn bo chính', 'Theo BV-08; chưa cắm ESP32. Cấp 12 V, đo J1 = 5,0–5,3 V.', '5 V đúng cực, không nóng'),
         ('Nạp firmware', 'Cắm ESP32, nạp firmware/tru_dieu_khien; Serial 115200, lệnh i.', 'In trạng thái các khối'),
-        ('Lắp chốt', 'Lắp RC522, WS2812, IR, loa, còi theo BV-04; thử lệnh v, s1–s5, b.', 'RC522 0x92, loa, còi kêu'),
+        ('Lắp chốt', 'Lắp RC522, WS2812, IR, còi theo BV-04; thử lệnh v, s1–s5 (còi kêu theo 5 kiểu), b.', 'RC522 0x92, còi kêu, LED sáng'),
         ('Lắp tủ barie', 'Đặt servo 0° rồi gắn cần nằm ngang; thử lệnh mv, mr; che IR an toàn.', 'Cần mở 90°, kẹt thì nâng lại'),
         ('Lắp camera', 'Nạp ESP32-CAM, lắp hộp theo BV-07, xoay 35,8°, chúc 15°; xem ảnh biển số.', 'Biển rõ, không chói'),
         ('Đi dây, đóng đáy', 'Buộc dây theo rãnh sườn; lắp đáy và nắp thăm.', 'Không dây lộ trên mặt'),

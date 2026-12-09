@@ -7,8 +7,8 @@
     - 2 nút vàng  = cảm biến IR an toàn dưới cần barie (GIỮ nút = có xe đang đi qua)
     - 2 servo     = barie làn vào / làn ra
     - 2 LED màu   = đèn trạng thái trên mặt đọc thẻ
-    - Serial      = thay cho loa DFPlayer (in ra câu loa sẽ đọc)
-  Phần cứng thật: RC522 dùng SPI (SCK 18, MISO 19, MOSI 23, SS 5 / 4, RST 27), DFPlayer UART2 (16/17).
+    - Serial      = thay cho còi báo (in ra kiểu kêu của còi)
+  Phần cứng thật: RC522 dùng SPI (SCK 18, MISO 19, MOSI 23, SS 5 / 4, RST 27), còi GPIO14. Mô hình không dùng loa.
 
   Firmware KHÔNG tự quyết định mở barie: gửi UID lên server qua MQTT rồi chờ lệnh.
   Không có lệnh sau 5 s thì giữ barie đóng (an toàn khi mất mạng).
@@ -92,14 +92,14 @@ void setState(Lane& L, LaneState s) {
 String topic(Lane& L, const char* leaf) { return String(TOPIC_ROOT) + "/lane/" + L.key + "/" + leaf; }
 
 void speak(Lane& L, const char* sound) {
-  // Thật: DFPlayer phát file mp3 tương ứng. Mô phỏng: in ra Serial.
+  // Thật: còi kêu theo kiểu ứng với mã sound (không dùng loa). Mô phỏng: in ra Serial.
   const char* text = "";
-  if      (!strcmp(sound, "moi_qua"))    text = "Moi qua";
-  else if (!strcmp(sound, "bai_day"))    text = "Bai da day, vui long quay lai sau";
-  else if (!strcmp(sound, "gap_bao_ve")) text = "Vui long gap bao ve";
-  else if (!strcmp(sound, "khong_khop")) text = "The va bien so khong khop, vui long gap bao ve";
-  else if (!strcmp(sound, "loi_ket_noi"))text = "He thong dang ban, vui long gap bao ve";
-  Serial.printf("[%s] LOA: \"%s\"\n", L.name, text);
+  if      (!strcmp(sound, "moi_qua"))    text = "Moi qua: 1 tieng ngan";
+  else if (!strcmp(sound, "bai_day"))    text = "Bai da day: 2 tieng ngan";
+  else if (!strcmp(sound, "gap_bao_ve")) text = "Gap bao ve: 1 tieng dai";
+  else if (!strcmp(sound, "khong_khop")) text = "The va bien so khong khop: 3 tieng dai";
+  else if (!strcmp(sound, "loi_ket_noi"))text = "He thong dang ban: 3 tieng ngan";
+  Serial.printf("[%s] COI: %s\n", L.name, text);
 }
 
 void publishJson(const String& t, JsonDocument& doc) {

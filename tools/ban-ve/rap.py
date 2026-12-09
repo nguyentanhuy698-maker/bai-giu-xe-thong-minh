@@ -122,9 +122,8 @@ def page_guide():
 # =================== CHỐT ===================
 def page_booth():
     pg = Page('CHỐT – VÁCH DƯỚI (mica xám 3 mm)', 'P3 và P4 giống nhau. Vẽ nhìn từ mặt ngoài.')
-    slots = [('slot', 45 - 27.5 + i * 5, 30, 2, 22) for i in range(12)]
     part(pg, 10, 24, 90, 92, 'P1 – Vách trước (phía đường)', 1, 'mica xám 3',
-         slots + [('hole', 20, 72, 6), ('mark', 45, 30, 70, 31, '')], note='12 khe 2 × 22 · lỗ còi Ø6')
+         [('hole', 20, 72, 6)], note='lỗ còi Ø6')
     part(pg, 108, 24, 90, 92, 'P2 – Vách sau (tháo được)', 1, 'mica xám 3',
          [('hole', 5, 5, 3.2), ('hole', 85, 5, 3.2), ('hole', 5, 87, 3.2), ('hole', 85, 87, 3.2)], note='4 lỗ M3 bắt ke góc')
     for i, (x, nm) in enumerate(((8, 'P3 – Vách bên làn ra'), (106, 'P4 – Vách bên làn vào'))):

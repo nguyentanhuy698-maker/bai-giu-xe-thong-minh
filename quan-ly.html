@@ -1564,7 +1564,7 @@
     ['ir-in', 'Cảm biến IR làn vào (2)', 'Làn vào', () => 'GPIO34, GPIO35'],
     ['rfid-out', 'Đầu đọc thẻ RC522 làn ra', 'Làn ra', () => 'SPI, SS GPIO4'], ['cam-out', 'Camera biển số làn ra', 'Làn ra', () => `ESP32-CAM, ${7 + Math.round(Math.random() * 2)} khung/giây`],
     ['gate-out', 'Barie làn ra', 'Làn ra', () => 'Servo GPIO26'],
-    ['ir-out', 'Cảm biến IR làn ra (2)', 'Làn ra', () => 'GPIO36, GPIO39'], ['audio', 'Loa DFPlayer và còi báo', 'Chốt giữa', () => 'UART2, còi GPIO14'],
+    ['ir-out', 'Cảm biến IR làn ra (2)', 'Làn ra', () => 'GPIO36, GPIO39'], ['audio', 'Còi báo', 'Chốt giữa', () => 'Còi GPIO14'],
   ].map(([id, name, group, spec]) => ({ id, name, group, spec }));
   const devDown = store.get('bgx_devdown', {});
   const devLog = store.get('bgx_devlog', []);

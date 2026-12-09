@@ -69,7 +69,6 @@ bai-giu-xe-thong-minh/
 │   ├── README.md              Nối chân, cài thư viện, nạp, lệnh Serial, quy trình test 9 bước
 │   ├── tru_dieu_khien/        Firmware ESP32 trụ điều khiển (mạch thật)
 │   ├── camera_bien_so/        Firmware ESP32-CAM: /capture, :81/stream, /status
-│   ├── am_thanh/tao_am_thanh.py   Tạo 5 file giọng nói tiếng Việt (gTTS) cho thẻ microSD
 │   ├── kiem_tra/chup_thu_camera.py Chụp thử 2 camera từ laptop
 │   └── mosquitto/mosquitto.conf    Broker: cổng 1883 (ESP32) và 9001 websocket (trang quản lý)
 ├── server/
@@ -93,7 +92,7 @@ bai-giu-xe-thong-minh/
 3. **Máy chủ đọc biển số.** Chụp tối đa 3 ảnh trong 3 giây và lấy biển số được nhiều ảnh đọc ra nhất.
    - **Làn vào:** ghép cặp thẻ với biển số.
    - **Làn ra:** so biển đọc được với biển lúc vào; lệch quá 1 ký tự thì từ chối.
-4. **Máy chủ gửi lệnh** `…/lane/in/cmd` `{"action":"open|deny","sound":…,"plate":…,"img":…}`. ESP32 nâng cần, phát giọng nói qua DFPlayer, đổi màu LED WS2812, kêu còi nếu không khớp.
+4. **Máy chủ gửi lệnh** `…/lane/in/cmd` `{"action":"open|deny","sound":…,"plate":…,"img":…}`. ESP32 nâng cần, đổi màu LED WS2812 và cho còi kêu theo mã `sound` (mô hình không dùng loa).
 5. **Hạ cần:** IR an toàn thấy xe qua thì hạ cần, hoặc tự hạ sau 15 s. Đang hạ mà có vật dưới cần thì nâng lại.
 6. **Khi máy chủ không trả lời:** ESP32 chờ tối đa **5 s**, sau đó giữ barie đóng và báo "Hệ thống đang bận".
 
@@ -108,8 +107,8 @@ bai-giu-xe-thong-minh/
   - `parked/close`, `parked/add` (trang gửi máy chủ): trang đã đóng lượt bằng tay (mở tay làn ra, khách mất thẻ) hoặc tạo lượt không thẻ (mở tay làn vào). `{"uid","plate","reason","t_in","by"}`. Lúc trang chưa nối broker thì xếp hàng đợi, nối lại mới gửi.
   - ESP32 chỉ nghe `lane/{in|out}/cmd`, nên 3 topic trên không làm đổi firmware.
 - **Phí gửi xe** do trang quản lý tính theo biểu giá của trang (giá lúc xe vào, phụ thu qua đêm); số `fee` máy chủ gửi kèm chỉ để tham khảo.
-- **Mã âm thanh** gửi kèm lệnh: `moi_qua`, `bai_day`, `gap_bao_ve`, `khong_khop`, `loi_ket_noi`. Tương ứng 5 file `0001.mp3`–`0005.mp3` trong thư mục `mp3/` trên thẻ microSD.
-- **Mã kết quả** (`code`) trong lệnh: `in`, `out`, `full`, `dup`, `dup_plate`, `ocr_fail`, `no_entry`, `mismatch`, `timeout` (máy chủ xử lý quá `HAN_CHOT_MS` = 4,3 s: không ghi lượt, loa báo hệ thống bận), `watch` (xe trong danh sách cần chú ý ở làn ra: giữ lại), `locked` (thẻ đã báo mất).
+- **Mã âm báo** (`sound`) gửi kèm lệnh: `moi_qua` (còi 1 tiếng ngắn), `bai_day` (2 tiếng ngắn), `gap_bao_ve` (1 tiếng dài), `khong_khop` (3 tiếng dài), `loi_ket_noi` (3 tiếng ngắn). **Mô hình không dùng loa**: không có DFPlayer, thẻ nhớ, file mp3.
+- **Mã kết quả** (`code`) trong lệnh: `in`, `out`, `full`, `dup`, `dup_plate`, `ocr_fail`, `no_entry`, `mismatch`, `timeout` (máy chủ xử lý quá `HAN_CHOT_MS` = 4,3 s: không ghi lượt, còi báo hệ thống bận), `watch` (xe trong danh sách cần chú ý ở làn ra: giữ lại), `locked` (thẻ đã báo mất).
 
 ### Nối chân ESP32 DevKit V1
 
@@ -120,14 +119,13 @@ bai-giu-xe-thong-minh/
 | Servo làn vào / ra | GPIO25 / GPIO26 |
 | IR xe tới vào / ra (LOW = có xe) | GPIO34 / GPIO36 |
 | IR an toàn vào / ra (LOW = có vật) | GPIO35 / GPIO39 |
-| DFPlayer (UART2) | RX 16, TX 17 |
 | Còi (module 3 chân, kêu khi LOW) | GPIO14 |
 | LED WS2812 ×2 | GPIO13 |
 
 ### Nguồn
 
 - **Adapter 12 V 3 A** qua công tắc và cầu chì tự phục hồi 4 A vào mạch hạ áp XY-3606 (ra 5 V 5 A).
-- **Nhánh 5 V:** servo, 2 ESP32-CAM, DFPlayer, đèn LED, WS2812. Dòng thường khoảng 1,9 A, lớn nhất khoảng 3,5 A.
+- **Nhánh 5 V:** servo, 2 ESP32-CAM, đèn LED chiếu biển, WS2812. Dòng thường khoảng 1,7 A, lớn nhất khoảng 3,0 A (BV-11).
 - **RC522, IR, còi** lấy 3,3 V từ ESP32.
 
 ### Kích thước chính của mô hình
@@ -178,7 +176,7 @@ python -m http.server 8000
 
 ### Firmware
 
-Arduino IDE, gói esp32 của Espressif bản 3.x. Thư viện: MFRC522, PubSubClient, ArduinoJson 7, ESP32Servo 3.x, DFRobotDFPlayerMini, Adafruit NeoPixel.
+Arduino IDE, gói esp32 của Espressif bản 3.x. Thư viện: MFRC522, PubSubClient, ArduinoJson 7, ESP32Servo 3.x, Adafruit NeoPixel.
 
 **Trụ điều khiển** (`firmware/tru_dieu_khien`):
 
@@ -191,15 +189,13 @@ Arduino IDE, gói esp32 của Espressif bản 3.x. Thư viện: MFRC522, PubSubC
 | `i` | Trạng thái các khối |
 | `v`, `r` | Giả lập quẹt thẻ ở làn vào, làn ra |
 | `mv`, `mr` | Mở tay barie làn vào, làn ra |
-| `s1`…`s5` | 5 câu giọng nói |
+| `s1`…`s5` | Còi kêu thử 5 kiểu âm báo |
 | `b` | Còi kêu 3 tiếng |
 
 **Camera** (`firmware/camera_bien_so`):
 
 - Board **AI Thinker ESP32-CAM**, nạp qua đế ESP32-CAM-MB.
 - Nạp 2 lần: lần đầu `CAM_NAME = "cam-vao"`, lần sau `"cam-ra"`.
-
-**Âm thanh:** chạy `python firmware/am_thanh/tao_am_thanh.py`, chép các file mp3 vào thư mục `mp3/` trên thẻ microSD (FAT32).
 
 **Wokwi:** mở wokwi.com, dán nội dung `wokwi/sketch.ino` và `wokwi/diagram.json`, rồi chạy `wokwi/server_mock.py` trên máy.
 
@@ -246,6 +242,7 @@ Các bài nhận dạng cần cài Tesseract-OCR.
   npx esbuild src3d/lap_rap.js --bundle --minify --format=iife --outfile=bundle.js
   ```
   Sau đó thay chuỗi `/*BUNDLE*/` trong `src3d/lap_rap_shell.html` bằng nội dung `bundle.js`. Trong nội dung đó, đổi `</script` thành `<\/script`.
+  Dùng `three@0.187.0` (bản đang đóng gói) và build ở thư mục ngoài repo. Nếu `package.json` có dòng `"type": "commonjs"` (do `npm init -y` thêm) thì xoá đi, không thì esbuild bọc thêm lớp CommonJS và bundle khác bản cũ.
 - **`index.html`, `phoi-canh-3d.html`:** là file đã đóng gói, **mã nguồn gốc không có trong repo**. Muốn sửa thì sửa thẳng trong file và chỉ sửa nhỏ, vì phần JS đã bị nén.
 
 ## 6. Lưu ý quan trọng
@@ -292,7 +289,7 @@ Các bài nhận dạng cần cài Tesseract-OCR.
 
 ## 7. Việc còn lại
 
-1. Mua linh kiện theo bảng mua sắm, khoảng 1,9 triệu đồng.
+1. Mua linh kiện theo bảng mua sắm, khoảng 1,9 triệu đồng (bỏ DFPlayer, loa, thẻ nhớ thì thấp hơn).
 2. Cắt vỏ theo rập, làm đế, hàn bo chính theo BV-08.
 3. Nạp firmware, thử từng khối theo quy trình 9 bước (`firmware/README.md`), ghi lại kết quả.
 4. Nạp 2 ESP32-CAM, căn góc camera bằng thước góc trên rập tờ 7.
@@ -322,6 +319,7 @@ Các bài nhận dạng cần cài Tesseract-OCR.
    - bỏ camera người lái cho khớp phần cứng.
 6. **Thương hiệu:** áp bộ nhận diện Moto-Chan.
 7. **Bàn giao:** bảng mua sắm linh kiện, file tổng hợp này, đưa bộ kiểm thử vào repo.
+8. **Bỏ loa (12/2026):** mô hình không dùng loa nữa. Bỏ DFPlayer Mini, loa 3 W, thẻ nhớ và điện trở 1 kΩ ở chân TX2; GPIO16, GPIO17 để trống. Còi kêu theo 5 kiểu thay giọng nói (định dạng lệnh MQTT giữ nguyên). Đã sửa firmware, Wokwi, bản vẽ, rập, phối cảnh lắp ráp và tài liệu.
 
 ## 9. Tài liệu nằm ngoài repo
 
@@ -332,3 +330,4 @@ Các bài nhận dạng cần cài Tesseract-OCR.
   - Lưu ý: bảng dự toán trong báo cáo còn ghi 1,49 triệu và còn dòng "camera người lái". Bảng mua sắm bên dưới mới là bản đúng.
 - **Bảng mua sắm "Moto-Chan – Danh sách linh kiện cần mua"** (Claude Sheets): https://claude.ai/artifact/GbPtHeuprtjp8GVSDbfbmW
   - 51 món, tổng dự kiến khoảng 1.897.200 đ, có ô tick "Đã mua".
+  - Lưu ý: bảng mua sắm và báo cáo **còn dòng DFPlayer Mini, loa 3 W, thẻ nhớ microSD** từ trước khi bỏ loa (12/2026). Không mua 3 món này.

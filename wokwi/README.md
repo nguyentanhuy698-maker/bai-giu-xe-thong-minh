@@ -28,7 +28,7 @@ Muốn thử nhanh **không cần server**: đặt `#define OFFLINE_DEMO 1` (ESP
 | Nút vàng | Cảm biến IR dưới cần barie. **Giữ** nút = có xe đang đi qua, **thả** = xe qua hẳn |
 | Servo | Cần barie |
 | LED | Xanh dương: đang chờ server · xanh lá: mời qua · đỏ: từ chối |
-| Serial Monitor | Nhật ký và câu loa sẽ đọc (phần cứng thật dùng DFPlayer) |
+| Serial Monitor | Nhật ký và kiểu kêu của còi (phần cứng thật dùng còi GPIO14, không dùng loa) |
 
 Trong cửa sổ `server_mock.py`, gõ `s` + Enter để lượt ra kế tiếp bị **đánh tráo thẻ**, `f` + Enter để lượt vào kế tiếp **không đọc được biển số**.
 
@@ -47,7 +47,7 @@ Trong cửa sổ `server_mock.py`, gõ `s` + Enter để lượt ra kế tiếp 
 | Mô phỏng | Phần cứng thật |
 | --- | --- |
 | Nút xanh GPIO32 / 33 | RC522 ×2 chung SPI: SCK 18, MISO 19, MOSI 23, SS 5 / 4, RST 27 |
-| In câu loa ra Serial | DFPlayer Mini UART2 (GPIO16 / 17) + loa 3 W |
+| In kiểu kêu của còi ra Serial | Còi GPIO14 kêu theo 5 kiểu âm báo |
 | Broker công cộng `broker.hivemq.com` | Mosquitto chạy trên laptop, IP tĩnh |
 | Server giả lập | Server thật gọi ESP32-CAM lấy ảnh → YOLOv8n → OCR |
 

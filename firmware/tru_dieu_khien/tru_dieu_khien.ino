@@ -7,8 +7,7 @@
     - 2 servo MG996R làm barie           (GPIO25 / 26, nguồn 5 V riêng)
     - 2 IR phát hiện xe tới              (GPIO34 / 36)
     - 2 IR an toàn dưới cần barie        (GPIO35 / 39)
-    - DFPlayer Mini + loa 3 W            (UART2: GPIO16 = RX2 nối TX DFPlayer, GPIO17 = TX2 qua 1 kΩ nối RX DFPlayer)
-    - Module còi chủ động 3 chân VCC/I-O/GND (GPIO14, cấp 3,3 V)
+    - Module còi chủ động 3 chân VCC/I-O/GND (GPIO14, cấp 3,3 V): mô hình không dùng loa, còi kêu theo 5 kiểu thay giọng nói
     - 2 LED WS2812 trạng thái            (GPIO13)
 
   Firmware KHÔNG tự quyết định mở barie: gửi UID lên server qua MQTT rồi chờ lệnh.
@@ -16,7 +15,7 @@
 
   Thư viện (Arduino IDE → Library Manager):
     MFRC522 (GithubCommunity), PubSubClient (Nick O'Leary), ArduinoJson 7.x (Benoit Blanchon),
-    ESP32Servo (Kevin Harrington), Adafruit NeoPixel, DFRobotDFPlayerMini
+    ESP32Servo (Kevin Harrington), Adafruit NeoPixel
   Board: "ESP32 Dev Module" (gói esp32 của Espressif).
 
   Thử từng khối khi chưa có server: mở Serial Monitor 115200, gõ lệnh rồi Enter (gõ "h" để xem danh sách).
@@ -28,7 +27,6 @@
 #include <ArduinoJson.h>
 #include <ESP32Servo.h>
 #include <Adafruit_NeoPixel.h>
-#include <DFRobotDFPlayerMini.h>
 
 // ===================== CẤU HÌNH (sửa cho đúng mạng của nhóm) =====================
 #define OFFLINE_DEMO 0                 // 1 = ESP32 tự quyết định tại chỗ, không cần server (để thử mạch)
@@ -48,7 +46,6 @@ const int PIN_RFID_SS_IN = 5, PIN_RFID_SS_OUT = 4, PIN_RFID_RST = 27;
 const int PIN_SERVO_IN = 25, PIN_SERVO_OUT = 26;
 const int PIN_ARRIVE_IN = 34, PIN_ARRIVE_OUT = 36;   // IR xe tới, LOW = có xe
 const int PIN_IR_IN = 35, PIN_IR_OUT = 39;           // IR an toàn dưới cần, LOW = có vật
-const int PIN_DF_RX = 16, PIN_DF_TX = 17;            // UART2 của ESP32
 const int PIN_BUZZER = 14;
 const int PIN_PIXELS = 13;
 
@@ -65,16 +62,17 @@ const uint32_t HEARTBEAT_MS = 5000;
 const uint32_t MQTT_RETRY_MS = 5000;           // thử nối lại broker mỗi 5 s
 const uint32_t MQTT_CONNECT_TIMEOUT_MS = 1500; // mạng LAN, đã tắt tiết kiệm điện Wi-Fi: 1,5 s là đủ; mặc định của core là 3 s
 const uint32_t MQTT_DEFER_MAX_MS = 30000;      // hoãn nối lại khi làn đang bận, nhưng không quá 30 s
-const uint8_t DF_VOLUME = 25;                  // 0..30
 
-// Âm thanh: thẻ nhớ microSD có thư mục /mp3 chứa 0001.mp3 ... 0005.mp3 (tạo bằng tools/tao_am_thanh.py)
-struct Sound { const char* key; uint8_t track; const char* text; };
+// Âm báo: mô hình không dùng loa. Mã "sound" trong lệnh từ máy chủ chọn kiểu kêu của còi:
+// steps = ms kêu, ms nghỉ, ms kêu, ..., kết thúc bằng 0. Ngắn = thông báo, dài = gọi bảo vệ.
+// Đèn WS2812 (xanh = mở, đỏ = từ chối) đi kèm.
+struct Sound { const char* key; const char* text; uint16_t steps[8]; };
 const Sound SOUNDS[] = {
-  {"moi_qua",     1, "Moi qua"},
-  {"bai_day",     2, "Bai da day, vui long quay lai sau"},
-  {"gap_bao_ve",  3, "Vui long gap bao ve"},
-  {"khong_khop",  4, "The va bien so khong khop, vui long gap bao ve"},
-  {"loi_ket_noi", 5, "He thong dang ban, vui long gap bao ve"},
+  {"moi_qua",     "Moi qua: 1 tieng ngan",                  {80, 0}},
+  {"bai_day",     "Bai da day: 2 tieng ngan",               {120, 120, 120, 0}},
+  {"gap_bao_ve",  "Gap bao ve: 1 tieng dai",                {900, 0}},
+  {"khong_khop",  "The va bien so khong khop: 3 tieng dai", {400, 200, 400, 200, 400, 0}},
+  {"loi_ket_noi", "He thong dang ban: 3 tieng ngan",        {120, 120, 120, 120, 120, 0}},
 };
 const int SOUND_COUNT = sizeof(SOUNDS) / sizeof(SOUNDS[0]);
 
@@ -99,15 +97,13 @@ Lane lanes[2];
 MFRC522 rfidIn(PIN_RFID_SS_IN, PIN_RFID_RST);
 MFRC522 rfidOut(PIN_RFID_SS_OUT, PIN_RFID_RST);
 Adafruit_NeoPixel pixels(2, PIN_PIXELS, NEO_GRB + NEO_KHZ800);
-HardwareSerial dfSerial(2);
-DFRobotDFPlayerMini dfp;
-bool dfOk = false;
 WiFiClient net;
 PubSubClient mqtt(net);
 uint32_t lastReconnect = 0, lastBeat = 0, lastPoll = 0;
 int pollIdx = 0;
 // còi kêu theo nhịp mà không chặn chương trình
-int beepLeft = 0; bool beepOn = false; uint32_t tBeep = 0;
+const uint16_t* beepSteps = nullptr; int beepIdx = 0; uint32_t tBeep = 0;
+const uint16_t BEEP3[] = {150, 150, 150, 150, 150, 0};   // lệnh thử "b"
 #if OFFLINE_DEMO
 int demoCount = 0;
 const int DEMO_CAP = 3;
@@ -131,24 +127,28 @@ String topic(Lane& L, const char* leaf) { return String(TOPIC_ROOT) + "/lane/" +
 
 void buzzerWrite(bool on) { digitalWrite(PIN_BUZZER, (on != (bool)BUZZER_ACTIVE_LOW) ? HIGH : LOW); }
 
-void beep(int times) { beepLeft = times * 2; beepOn = false; tBeep = 0; }
+// bắt đầu một kiểu kêu; kiểu mới thay kiểu đang kêu dở (2 làn dùng chung 1 còi)
+void beepPattern(const uint16_t* steps) {
+  beepSteps = (steps && steps[0]) ? steps : nullptr; beepIdx = 0; tBeep = millis();
+  buzzerWrite(beepSteps != nullptr);
+}
 
 void updateBuzzer() {
-  if (beepLeft <= 0) return;
-  if (millis() - tBeep < 150) return;
-  tBeep = millis(); beepOn = !beepOn; beepLeft--;
-  buzzerWrite(beepOn);
-  if (beepLeft == 0) buzzerWrite(false);
+  if (!beepSteps) return;
+  if (millis() - tBeep < beepSteps[beepIdx]) return;
+  tBeep = millis(); beepIdx++;
+  if (!beepSteps[beepIdx]) { buzzerWrite(false); beepSteps = nullptr; return; }
+  buzzerWrite(beepIdx % 2 == 0);   // vị trí chẵn = kêu, lẻ = nghỉ
 }
 
 void speak(Lane& L, const char* sound) {
   for (int i = 0; i < SOUND_COUNT; i++) {
     if (strcmp(SOUNDS[i].key, sound)) continue;
-    Serial.printf("[%s] LOA %04d.mp3: \"%s\"\n", L.name, SOUNDS[i].track, SOUNDS[i].text);
-    if (dfOk) dfp.playMp3Folder(SOUNDS[i].track);
+    Serial.printf("[%s] COI: %s\n", L.name, SOUNDS[i].text);
+    beepPattern(SOUNDS[i].steps);
     return;
   }
-  Serial.printf("[%s] LOA: khong co file cho \"%s\"\n", L.name, sound);
+  Serial.printf("[%s] COI: khong co kieu keu cho \"%s\"\n", L.name, sound);
 }
 
 void publishJson(const String& t, JsonDocument& doc) {
@@ -177,8 +177,7 @@ void applyDecision(Lane& L, bool open, const char* sound, const char* msg, bool 
   speak(L, sound);
   if (open) { pixelOk(L); L.target = ANGLE_OPEN; setState(L, OPEN_WAIT_CAR); }
   else {
-    pixelBad(L); setState(L, IDLE);
-    if (!strcmp(sound, "khong_khop")) beep(3);       // thẻ và biển số không khớp: còi + đèn đỏ
+    pixelBad(L); setState(L, IDLE);                  // còi đã kêu theo mã sound trong speak()
   }
 }
 
@@ -328,7 +327,7 @@ void heartbeat() {
   if (!mqtt.connected()) return;
   JsonDocument doc; doc["rssi"] = WiFi.RSSI(); doc["uptime"] = millis() / 1000;
   doc["in"] = STATE_NAME[lanes[0].state]; doc["out"] = STATE_NAME[lanes[1].state];
-  doc["rfid_in"] = lanes[0].rfidOk; doc["rfid_out"] = lanes[1].rfidOk; doc["audio"] = dfOk;
+  doc["rfid_in"] = lanes[0].rfidOk; doc["rfid_out"] = lanes[1].rfidOk;
   char buf[200]; size_t n = serializeJson(doc, buf, sizeof(buf));
   mqtt.publish((String(TOPIC_ROOT) + "/pillar/status").c_str(), (const uint8_t*)buf, n);
 }
@@ -338,7 +337,7 @@ void printHelp() {
   Serial.println(F("Lenh Serial (go roi Enter):"));
   Serial.println(F("  v / r       : gia lap quet the o lan vao / lan ra (the TEST:01, TEST:02)"));
   Serial.println(F("  mv / mr     : mo barie lan vao / lan ra nhu lenh mo tay"));
-  Serial.println(F("  s1 .. s5    : phat thu file am thanh 0001..0005"));
+  Serial.println(F("  s1 .. s5    : thu 5 kieu keu cua coi (moi qua, bai day, gap bao ve, khong khop, he thong ban)"));
   Serial.println(F("  b           : thu coi (3 tieng)"));
   Serial.println(F("  i           : in trang thai cam bien, dau doc the, mang"));
   Serial.println(F("  h           : in lai danh sach lenh"));
@@ -351,7 +350,7 @@ void printStatus() {
                   L.rfidOk ? "OK" : "KHONG THAY", L.carHere ? "CO XE" : "trong", irBlocked(L) ? "CO VAT" : "trong",
                   L.angle, STATE_NAME[L.state]);
   }
-  Serial.printf("DFPlayer: %s | WiFi: %s (%s, %d dBm) | MQTT: %s\n", dfOk ? "OK" : "KHONG THAY",
+  Serial.printf("WiFi: %s (%s, %d dBm) | MQTT: %s\n",
                 WiFi.status() == WL_CONNECTED ? "da noi" : "chua noi", WiFi.localIP().toString().c_str(), WiFi.RSSI(),
                 mqtt.connected() ? "da noi" : "chua noi");
 }
@@ -364,7 +363,7 @@ void handleSerial() {
   else if (c == "mv") applyDecision(lanes[0], true, "moi_qua", "mo tay qua Serial", true);
   else if (c == "mr") applyDecision(lanes[1], true, "moi_qua", "mo tay qua Serial", true);
   else if (c.length() == 2 && c[0] == 's' && c[1] >= '1' && c[1] <= '5') { int k = c[1] - '0'; speak(lanes[0], SOUNDS[k - 1].key); }
-  else if (c == "b") beep(3);
+  else if (c == "b") beepPattern(BEEP3);
   else if (c == "i") printStatus();
   else if (c.length()) printHelp();
 }
@@ -412,11 +411,6 @@ void setup() {
   initLane(lanes[0], "in", "LAN VAO", &rfidIn, PIN_SERVO_IN, PIN_IR_IN, PIN_ARRIVE_IN, 0);
   initLane(lanes[1], "out", "LAN RA", &rfidOut, PIN_SERVO_OUT, PIN_IR_OUT, PIN_ARRIVE_OUT, 1);
   pixelIdle(lanes[0]); pixelIdle(lanes[1]);
-
-  dfSerial.begin(9600, SERIAL_8N1, PIN_DF_RX, PIN_DF_TX);
-  dfOk = dfp.begin(dfSerial, true, true);
-  if (dfOk) dfp.volume(DF_VOLUME);
-  Serial.printf("DFPlayer: %s\n", dfOk ? "OK" : "KHONG THAY (kiem tra the nho, day RX/TX, dien tro 1 kOhm)");
 
 #if OFFLINE_DEMO
   Serial.println("Che do OFFLINE_DEMO: tu quyet dinh tai cho, suc chua demo = 3 xe");
