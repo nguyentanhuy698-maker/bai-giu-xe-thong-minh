@@ -7,9 +7,11 @@ ISL_H = 15
 LANE_OUT = (90, 240); LANE_IN = (340, 490); ISLAND = (240, 340, 60, 390)
 STREET = (0, 60); LOT = (390, 450)
 BOOTH_C = (290, 215)            # tâm chốt
-CAB_IN = (309, 355); CAB_OUT = (271, 95)
-PIVOT_IN = (347, 365); PIVOT_OUT = (233, 85)      # trục servo / gốc cần (X, Y); cao Z = 85
-POST_IN = (495, 365); POST_OUT = (85, 85)
+CAB_IN = (309, 340); CAB_OUT = (271, 110)
+# Trục servo (X, Y), cao Z = 85: chĩa theo hướng xe chạy (song song trục Y), qua vách sau C4 của tủ,
+# cách vách phía làn 13; cần barie nằm ở mặt phẳng Y = trục, cách tâm tủ 42,5.
+PIVOT_IN = (321, 382.5); PIVOT_OUT = (259, 67.5)
+POST_IN = (495, 382.5); POST_OUT = (85, 67.5)
 CAM_IN = (330, 73); CAM_OUT = (250, 377)
 PLATE_IN = (415, 191)          # tâm biển số sau xe làn vào khi dừng đọc thẻ (X, Y), cao 58
 ARM_Z = 85; CAM_Z = 97
@@ -37,9 +39,9 @@ def assembly():
         S.append(B('đế tủ', cx - 25, cx + 25, cy - 30, cy + 30, 15, 21))
         S.append(B('tủ barie', cx - 25, cx + 25, cy - 30, cy + 30, 21, 115))
         S.append(B('nắp tủ', cx - 27, cx + 27, cy - 32, cy + 32, 115, 120))
-        hx = cx + d * 25
-        S.append(B('nắp trục', min(hx, hx + d * 4), max(hx, hx + d * 4), pv[1] - 9, pv[1] + 9, 76, 94))
-        x0, x1 = (pv[0], post[0]) if d > 0 else (post[0], pv[0])
+        y0, y1 = sorted((cy + d * 38.3, cy + d * 40.5))
+        S.append(B('tay servo', pv[0] - 3.6, pv[0] + 3.6, y0, y1, 81.4, 88.6))
+        x0, x1 = (pv[0] - 6, pv[0] + 170) if d > 0 else (pv[0] - 170, pv[0] + 6)
         S.append(B('cần barie', x0, x1, pv[1] - 2, pv[1] + 2, 81, 89))
         S.append(VC('cột đỡ cần', post[0], post[1], 2.5, 8, 72))
         S.append(B('ngàm đỡ', post[0] - 4, post[0] + 4, post[1] - 5, post[1] + 5, 72, 81))

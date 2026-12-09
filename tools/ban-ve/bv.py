@@ -65,7 +65,7 @@ def bv01():
     q = lambda X, Y: (tx + X * k, ty - Y * k)
     B(*q(45, 300), tx - 9, ty - 70, '2')
     B(*q(290, 370), tx + 40, ty - 96, '3')
-    B(*q(495, 365), tx + 112, ty - 96, '7')
+    B(*q(495, 382.5), tx + 112, ty - 96, '7')
     B(*q(330, 43), tx + 85, ty + 4, '9')
     # hình minh hoạ
     img(sh, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'img_persp.png'), 172, 100, 98, 72)
@@ -79,7 +79,7 @@ def bv01():
         ['3', 'Đảo phân làn', '1', 'Formex 5 mm × 3 lớp, decal sọc', 'BV-02'],
         ['4', 'Chốt nhân viên', '1', 'Mica 3 mm xám; kính mica trong 2 mm', 'BV-04, 05'],
         ['5', 'Tủ barie', '2', 'Mica vàng 3 mm', 'BV-06'],
-        ['6', 'Cần barie 150 × 8 × 4', '2', 'Mica trắng 4 mm, decal đỏ', 'BV-06'],
+        ['6', 'Cần barie 176 × 8 × 4', '2', 'Mica trắng 4 mm, decal đỏ', 'BV-06'],
         ['7', 'Cột đỡ đầu cần', '2', 'Que inox Ø5 + khối mica', 'BV-06'],
         ['8', 'Cột và hộp camera', '2', 'Ống nhôm Ø12 × 1; mica 2 mm', 'BV-07'],
         ['9', 'Đèn LED chiếu biển', '2', 'Đèn LED USB 6 bóng, cắt đầu', 'BV-07'],
@@ -164,15 +164,15 @@ def bv02():
         sh.circle(*P(hx, hy), r * k, sw=W_THICK, fill='#fff'); sh.cross(*P(hx, hy), r * k)
     # kích thước toạ độ (ghi theo gốc O, phương pháp toạ độ)
     sh.text(ox - 4.5, oy + 4, 'O', size=3, weight='bold')
-    sh.ordx(ox, oy + 1, oy + 6, [0, 85, 90, 240, 250, 271, 290, 309, 330, 340, 415, 490, 495, 560], k, size=2.2)
-    sh.ordy(oy, ox - 1, ox - 6, [0, 60, 73, 85, 95, 191, 215, 355, 365, 377, 390, 450], k, size=2.2)
+    sh.ordx(ox, oy + 1, oy + 6, [0, 85, 90, 240, 250, 259, 271, 290, 309, 321, 330, 340, 415, 490, 495, 560], k, size=2.2)
+    sh.ordy(oy, ox - 1, ox - 6, [0, 60, 73, 110, 191, 215, 340, 377, 390, 450], k, size=2.2)
     # bảng toạ độ
     cols = [('Ký hiệu', 12), ('Chi tiết', 34), ('X', 9), ('Y', 9), ('Ghi chú', 21)]
-    rows = [['C', 'Tâm chốt', '290', '215', '90 × 100'], ['T1', 'Tâm tủ barie vào', '309', '355', '50 × 60'],
-            ['T2', 'Tâm tủ barie ra', '271', '95', '50 × 60'], ['S1', 'Trục servo vào', '347', '365', 'cao 85'],
-            ['S2', 'Trục servo ra', '233', '85', 'cao 85'], ['K1', 'Cột camera vào', '330', '73', 'Ø12'],
-            ['K2', 'Cột camera ra', '250', '377', 'Ø12'], ['D1', 'Cột đỡ cần vào', '495', '365', 'Ø5'],
-            ['D2', 'Cột đỡ cần ra', '85', '85', 'Ø5'], ['B', 'Biển số xe vào khi dừng', '415', '191', 'cao 58']]
+    rows = [['C', 'Tâm chốt', '290', '215', '90 × 100'], ['T1', 'Tâm tủ barie vào', '309', '340', '50 × 60'],
+            ['T2', 'Tâm tủ barie ra', '271', '110', '50 × 60'], ['S1', 'Trục servo vào', '321', '382,5', 'cao 85, chĩa +Y'],
+            ['S2', 'Trục servo ra', '259', '67,5', 'cao 85, chĩa −Y'], ['K1', 'Cột camera vào', '330', '73', 'Ø12'],
+            ['K2', 'Cột camera ra', '250', '377', 'Ø12'], ['D1', 'Cột đỡ cần vào', '495', '382,5', 'Ø5'],
+            ['D2', 'Cột đỡ cần ra', '85', '67,5', 'Ø5'], ['B', 'Biển số xe vào khi dừng', '415', '191', 'cao 58']]
     sh.text(328, 13, 'TOẠ ĐỘ TÂM CÁC CHI TIẾT (gốc O)', size=3, weight='bold')
     y = sh.table(328, 16, cols, rows, rh=5, size=2.4)
     cols2 = [('Lỗ', 8), ('Ø', 9), ('Vị trí', 22), ('Dây đi qua', 46)]
@@ -184,7 +184,7 @@ def bv02():
     notes(sh, 328, y + 8, 'GHI CHÚ', [
         'Vạch làn rộng 3, vạch dừng rộng 5, màu trắng; ô cấm dừng gạch chéo 45° bước 10, màu vàng.',
         'Khoan lỗ H1–H5 xuyên cả đảo (15) và mặt đế (5) trước khi dán đảo.',
-        'Vạch dừng làn vào đặt cách trục barie 5 mm về phía đường.',
+        'Vạch dừng đặt trước ô cấm dừng; cần barie nằm trong ô cấm dừng, cách đầu làn 7,5.',
         'Vỉa hè cao 8, đảo cao 15 so với mặt đường.',
     ], size=2.4, width=85)
     return sh
@@ -461,85 +461,98 @@ CAB = [('đế', -25, 25, -30, 30, 0, 6), ('vỏ', -25, 25, -30, 30, 6, 100), ('
 def bv06():
     sh = sheet(6, 'TỦ BARIE, CẦN BARIE VÀ CỘT ĐỠ – LÀN VÀO', '1:1, 1:2', 'Mica vàng 3 mm, mica trắng 4 mm')
     k = 0.5
-    # hình chiếu nhìn từ phía làn (ngang = độ sâu v, phải = phía bãi)
+    # Toạ độ trong tủ: u = phía làn (+), w = phía bãi (+, theo hướng xe chạy ở làn vào), h = cao so với mặt đảo.
+    # Servo SG90 bắt vào vách sau C4 (w = 30), trục chĩa theo +w tại u = 12, h = 70; cần barie ở w 40,5–44,5.
+    US, HS = 12, 70
+    # ---- hình chiếu nhìn từ phía làn (ngang = w, phải = phía bãi) ----
     fx, fy = 52, 78
     for b in CAB:
         n, u0, u1, v0, v1, h0, h1 = b
         sh.rect(fx + v0 * k, fy - h1 * k, (v1 - v0) * k, (h1 - h0) * k, sw=W_THICK, fill='#fff')
-    sh.rect(fx - 6.8 * k, fy - 76.4 * k, 23.4 * k, 12.8 * k, sw=W_THICK)          # lỗ khoét thân servo SG90 (tâm v 4,9; cao 70)
-    sh.circle(fx + 10.3 * k, fy - 70 * k, 9 * k, sw=W_THICK, fill='#fff'); sh.cross(fx + 10.3 * k, fy - 70 * k, 9 * k)
-    sh.rect(fx + (10.3 - 2) * k, fy - 74 * k, 4 * k, 8 * k, sw=W_THICK, fill='#fff')   # tiết diện cần 4 × 8
-    for dv_ in (4.9 - 13.75, 4.9 + 13.75): sh.circle(fx + dv_ * k, fy - 70 * k, 1.1 * k, sw=W_THIN)   # 2 lỗ tai cách 27,5
-    sh.rect(fx - 7.5 * k, fy - 15.5 * k, 15 * k, 7 * k, sw=W_THIN, rx=1)
+    sh.rect(fx + 30 * k, fy - (HS + 5.9) * k, 5.8 * k, 11.8 * k, sw=W_THICK, fill='#fff')     # bầu bánh răng thò ra
+    sh.rect(fx + 35.8 * k, fy - (HS + 2.4) * k, 3.2 * k, 4.8 * k, sw=W_THIN, fill='#fff')     # trục răng
+    sh.rect(fx + 38.3 * k, fy - (HS + 3.6) * k, 2.2 * k, 7.2 * k, sw=W_THICK, fill='#fff')    # tay servo
+    sh.rect(fx + 40.5 * k, fy - (HS + 4) * k, 4 * k, 8 * k, sw=W_THICK, fill='#fff')          # tiết diện cần 4 × 8
+    sh.line(fx + 26 * k, fy - HS * k, fx + 48 * k, fy - HS * k, kind='center')
+    sh.rect(fx + (18 - 7.5) * k, fy - 15.5 * k, 15 * k, 7 * k, sw=W_THIN, rx=1)              # khe IR an toàn
     sh.label(fx, 14, 'NHÌN TỪ PHÍA LÀN (1:2)')
     sh.k = k
-    sh.dh(fx - 32 * k, fx + 32 * k, fy, 6, '64'); sh.dv(fx + 32 * k, fy - 105 * k, fy, 6, '105')
-    sh.dv(fx - 32 * k, fy - 70 * k, fy, -6, '70'); sh.dv(fx - 32 * k, fy - 12 * k, fy, -12, '12')
-    sh.dh(fx, fx + 10.3 * k, fy - 105 * k, -4, '10,3')
-    # hình chiếu cạnh (nhìn từ phía đường): ngang = u, phải = phía làn
+    sh.dh(fx - 32 * k, fx + 32 * k, fy, 6, '64'); sh.dv(fx - 32 * k, fy - 105 * k, fy, -6, '105')
+    sh.dv(fx - 32 * k, fy - HS * k, fy, -12, '70'); sh.dv(fx + 44.5 * k, fy - 12 * k, fy, 4, '12')
+    sh.dh(fx, fx + 42.5 * k, fy - 105 * k, -4, '42,5'); sh.dh(fx, fx + 18 * k, fy, 12, '18')
+    # ---- hình chiếu nhìn từ phía bãi, thấy vách C4 (ngang = u, phải = phía đảo) ----
     sx, sy = 132, 78
+    X = lambda u: sx - u * k
     for b in CAB:
         n, u0, u1, v0, v1, h0, h1 = b
         sh.rect(sx + u0 * k, sy - h1 * k, (u1 - u0) * k, (h1 - h0) * k, sw=W_THICK, fill='#fff')
-    sh.rect(sx - 9 * k, sy - 89 * k, 18 * k, 18 * k, sw=W_THIN)
-    sh.text(sx, sy - 77 * k, 'VÀO', size=2.6, anchor='middle', weight='bold')
-    sh.rect(sx + 25 * k, sy - 79 * k, 4 * k, 18 * k, sw=W_THICK, fill='#fff')     # nắp trục
-    sh.rect(sx + 29 * k, sy - 89 * k, 60 * k, 8 * k, sw=W_THICK, fill='#fff')     # cần (cắt lìa)
-    bxk = sx + 89 * k
-    sh.poly([(bxk, sy - 91 * k), (bxk + 1.2, sy - 87 * k), (bxk - 1.2, sy - 83 * k), (bxk, sy - 79 * k)], sw=W_THIN, close=False)
-    sh.text(bxk + 3, sy - 84 * k, '… dài 150', size=2.4)
-    sh.rect(sx + 25 * k, sy - 17 * k, 2 * k, 10 * k, sw=W_THIN)                  # đầu LED IR
-    sh.label(sx + 10, 14, 'NHÌN TỪ PHÍA ĐƯỜNG (1:2)')
+    sh.rect(X(18.4), sy - 76.3 * k, 12.8 * k, 23.4 * k, sw=W_THIN)                           # lỗ khoét C4
+    sh.rect(X(18), sy - 75.9 * k, 12 * k, 22.6 * k, sw=W_THICK, fill='#fff')                 # thân SG90
+    for hh in (50.85, 78.35): sh.circle(X(US), sy - hh * k, 1.1 * k, sw=W_THIN)              # vít tai M2
+    sh.circle(X(US), sy - HS * k, 5.9 * k, sw=W_THIN)
+    sh.rect(X(90), sy - (HS + 4) * k, (90 - 6) * k, 8 * k, sw=W_THICK, fill='#fff')          # cần (cắt lìa)
+    sh.circle(X(US), sy - HS * k, 3.6 * k, sw=W_THIN, kind='hidden'); sh.cross(X(US), sy - HS * k, 3.6 * k)
+    bxk = X(90)
+    sh.poly([(bxk, sy - (HS + 6) * k), (bxk + 1.2, sy - (HS + 2) * k), (bxk - 1.2, sy - (HS - 2) * k), (bxk, sy - (HS - 6) * k)], sw=W_THIN, close=False)
+    sh.text(bxk - 2, sy - (HS + 8) * k, 'dài 176 …', size=2.4, anchor='end')
+    sh.rect(X(27), sy - 17 * k, 2 * k, 10 * k, sw=W_THIN)                                    # đầu LED IR an toàn
+    sh.label(sx + 10, 14, 'NHÌN TỪ PHÍA BÃI (1:2)')
     sh.k = k
-    sh.dh(sx - 27 * k, sx + 27 * k, sy, 6, '54'); sh.dv(sx - 27 * k, sy - 85 * k, sy, -6, '85')
-    sh.dv(sx - 27 * k, sy - 100 * k, sy, -12, '100')
-    # hình chiếu bằng
+    sh.dh(sx - 27 * k, sx + 27 * k, sy, 6, '54'); sh.dv(sx + 27 * k, sy - 85 * k, sy, 6, '85')
+    sh.dv(sx + 27 * k, sy - 100 * k, sy, 12, '100'); sh.dh(X(25), X(US), sy - 105 * k, -4, '13')
+    # ---- hình chiếu bằng (ngang = u, phải = phía làn; lên = phía bãi) ----
     tx, ty = 132, 125
     sh.rect(tx - 27 * k, ty - 32 * k, 54 * k, 64 * k, sw=W_THICK)
-    sh.rect(tx + 25 * k, ty - (10.3 + 9) * k, 4 * k, 18 * k, sw=W_THICK)
-    sh.rect(tx + 29 * k, ty - (10.3 + 2) * k, 60 * k, 4 * k, sw=W_THICK)
-    sh.text(tx + 32, ty - 7, 'cần barie', size=2.3)
-    sh.line(tx + 25 * k, ty - 32 * k - 3, tx + 25 * k, ty + 32 * k + 3, kind='center')
-    sh.label(tx + 10, 103, 'HÌNH CHIẾU BẰNG (1:2)')
+    sh.rect(tx + (US - 5.9) * k, ty - 35.8 * k, 11.8 * k, 5.8 * k, sw=W_THIN)                # bầu bánh răng
+    sh.rect(tx + (US - 3.6) * k, ty - 40.5 * k, 7.2 * k, 2.2 * k, sw=W_THICK)               # tay servo
+    sh.rect(tx + (US - 6) * k, ty - 44.5 * k, 80 * k, 4 * k, sw=W_THICK, fill='#fff')       # cần barie (cắt lìa)
+    sh.text(tx + 50 * k, ty - 47 * k, 'cần barie', size=2.3)
+    sh.line(tx + US * k, ty - 50 * k, tx + US * k, ty + 32 * k + 3, kind='center')
+    sh.label(tx + 10, 96, 'HÌNH CHIẾU BẰNG (1:2)')
     sh.k = k
     sh.dh(tx - 27 * k, tx + 27 * k, ty + 32 * k, 5, '54'); sh.dv(tx - 27 * k, ty - 32 * k, ty + 32 * k, -5, '64')
-    sh.dv(tx + 29 * k, ty - 10.3 * k, ty, 14, '10,3')
+    sh.dv(tx + 27 * k, ty - 42.5 * k, ty, 14, '42,5'); sh.dh(tx + US * k, tx + 25 * k, ty + 32 * k, 11, '13')
     # ---- khai triển tấm 1:1 ----
     k1 = 1
-    feats = [('cut', 34.9, 64, 23.4, 12.8)] + [('hole', 34.9 + a, 64, 2.2) for a in (-13.75, 13.75)] + [('slot', 30, 6, 15, 7)]
-    X, Y = panel(sh, 180, 26, 60, 94, k1, 'C1 – Vách phía làn', 1, '', feats)
-    sh.k = 1; sh.dv(X(60), Y(64), Y(0), 12, '64'); sh.dh(X(21.15), X(48.65), Y(64), -12, '27,5'); sh.dh(X(0), X(34.9), Y(64), -18, '34,9')
-    sh.dh(X(23.2), X(46.6), Y(57.6), 4, '23,4'); sh.dv(X(46.6), Y(70.4), Y(57.6), 9, '12,8')
-    sh.leader(X(30), Y(6), X(36), Y(22), 'khe 15 × 7 IR an toàn', size=2.3)
+    X, Y = panel(sh, 180, 26, 60, 94, k1, 'C1 – Vách phía làn', 1, '', [('slot', 48, 6, 15, 7)])
+    sh.leader(X(48), Y(6), X(22), Y(26), 'khe IR 15 × 7, tâm cách mép trái 48', size=2.3)
     X, Y = panel(sh, 258, 26, 60, 94, k1, 'C2 – Vách phía đảo (tháo được)', 1, '', [('hole', 4, 4, 3.2), ('hole', 56, 4, 3.2), ('hole', 4, 90, 3.2), ('hole', 56, 90, 3.2)])
-    X, Y = panel(sh, 336, 26, 44, 94, k1, 'C3, C4 – Vách trước, sau', 2, '', [('mark', 22, 74, 36, 18, 'decal VÀO')])
+    X, Y = panel(sh, 336, 26, 44, 94, k1, 'C3 – Vách trước', 1, '', [('mark', 22, 74, 36, 18, 'decal VÀO')])
+    feats4 = [('cut', 10, 58.6, 12.8, 23.4), ('hole', 10, 44.85, 2.2), ('hole', 10, 72.35, 2.2)]
+    X, Y = panel(sh, 46, 112, 44, 94, k1, 'C4 – Vách sau (bắt servo)', 1, '', feats4)
+    sh.k = 1
+    sh.dh(X(3.6), X(16.4), Y(70.3), -4, '12,8'); sh.dv(X(16.4), Y(70.3), Y(46.9), 6, '23,4')
+    sh.dv(X(10), Y(72.35), Y(44.85), -12, '27,5'); sh.dv(X(0), Y(64), Y(0), -20, '64')
+    sh.dh(X(0), X(10), Y(82), -3, '10')
+    sh.text(X(22), Y(0) + 15, 'nhìn từ mặt ngoài; mép trái giáp vách C1 (phía làn); trục servo ở (10; 64)', size=2.1, anchor='middle')
     X, Y = panel(sh, 180, 148, 54, 64, k1, 'C5 – Nắp', 1, '')
     X, Y = panel(sh, 250, 148, 50, 60, k1, 'C6 – Đế cao su', 1, '', [('hole', 25, 30, 12)])
-    # cần barie 150 × 8
-    ax, ay = 30, 222
-    sh.text(ax, ay - 15, 'CB – Cần barie ×2  (mica trắng 4 mm, 1:1)', size=2.9, weight='bold')
-    sh.rect(ax, ay, 150, 8, sw=W_THICK)
-    for i in range(1, 8): sh.rect(ax + 20 * i - 10, ay, 10, 8, sw=W_THIN, fill='#ddd')
-    for xh in (5, 13): sh.circle(ax + xh, ay + 4, 0.75, sw=W_THICK); sh.cross(ax + xh, ay + 4, 0.75)
-    sh.rect(ax + 150, ay - 1, 8, 10, sw=W_THICK)
-    sh.k = 1; sh.dh(ax, ax + 150, ay + 8, 6, '150'); sh.dh(ax, ax + 13, ay, -4, '13'); sh.dh(ax, ax + 5, ay, -9, '5')
-    sh.dv(ax + 158, ay - 1, ay + 9, 4, '10'); sh.dh(ax + 150, ax + 158, ay + 9, 12, '8')
-    sh.text(ax + 75, ay + 22, 'Sọc đỏ decal 10 × 8 bước 20; 2 lỗ Ø1,5 bắt vít tự ren (kèm servo) vào tay servo 1 cánh; đầu cao su đỏ 8 × 10 × 6', size=2.3, anchor='middle')
+    # cần barie 176 × 8: gốc cần cách tâm trục 6
+    ax, ay = 30, 262
+    sh.text(ax, ay - 20, 'CB – Cần barie ×2  (mica trắng 4 mm, 1:1)', size=2.9, weight='bold')
+    sh.rect(ax, ay, 176, 8, sw=W_THICK)
+    for i in range(1, 9): sh.rect(ax + 20 * i + 6, ay, 10, 8, sw=W_THIN, fill='#ddd')
+    sh.circle(ax + 6, ay + 4, 2.5, sw=W_THICK); sh.cross(ax + 6, ay + 4, 2.5)
+    for xh in (14, 20): sh.circle(ax + xh, ay + 4, 0.75, sw=W_THICK); sh.cross(ax + xh, ay + 4, 0.75)
+    sh.rect(ax + 176, ay - 1, 8, 10, sw=W_THICK)
+    sh.k = 1; sh.dh(ax, ax + 176, ay + 8, 6, '176'); sh.dh(ax, ax + 6, ay, -4, '6'); sh.dh(ax, ax + 14, ay, -8, '14'); sh.dh(ax, ax + 20, ay, -12, '20')
+    sh.dv(ax + 184, ay - 1, ay + 9, 4, '10'); sh.dh(ax + 176, ax + 184, ay + 9, 12, '8')
+    sh.text(ax + 88, ay + 22, 'Lỗ Ø5 ở tâm trục chừa đầu vít giữa tay servo; 2 lỗ Ø1,5 bắt vít tự ren (kèm servo) vào tay servo 1 cánh; sọc decal đỏ 10 × 8 bước 20; đầu cao su 8 × 10 × 6', size=2.2, anchor='middle')
     # cột đỡ đầu cần
     px_, py_ = 338, 160
-    sh.text(px_, py_ - 3, 'CĐ – Cột đỡ ×2 (1:1)', size=2.9, weight='bold')
+    sh.text(px_ - 4, py_ - 8, 'CĐ – Cột đỡ ×2 (1:1)', size=2.9, weight='bold')
     sh.rect(px_ + 10 - 2.5, py_ + 9, 5, 64 * 0.5, sw=W_THICK)
     sh.text(px_ + 16, py_ + 30, 'que inox Ø5 × 64 (vẽ 1:2)', size=2.2)
     sh.poly([(px_ + 6, py_), (px_ + 6, py_ + 9), (px_ + 14, py_ + 9), (px_ + 14, py_), (px_ + 12.5, py_), (px_ + 12.5, py_ + 5), (px_ + 7.5, py_ + 5), (px_ + 7.5, py_)], sw=W_THICK)
     sh.k = 1; sh.dh(px_ + 7.5, px_ + 12.5, py_, -3, '5'); sh.dv(px_ + 14, py_, py_ + 9, 3, '9')
-    notes(sh, 252, 222, 'GHI CHÚ', [
-        'Tủ làn ra đối xứng gương qua mặt phẳng dọc tâm đảo; decal RA.',
-        'Servo SG90: khoét 23,4 × 12,8; 2 lỗ tai Ø2,2 cách 27,5; trục lệch 5,4 so với tâm thân. Lấy dấu lại theo servo thật trước khi khoan.',
-        'Đẩy đầu servo qua lỗ khoét, tai áp mặt trong vách, bắt 2 vít M2 × 8 + đai ốc; trục servo cao 85 so với mặt đường.',
-        'SG90 kéo ≈ 1,8 kg·cm; cần mica nặng ≈ 6 g, mômen ≈ 0,05 kg·cm. Giữ cần nhẹ, không thay bằng thanh gỗ hay nhôm.',
-        'Lắp cần ở vị trí servo 0° = cần nằm ngang; 90° = cần dựng đứng.',
-        'Chỉnh biến trở IR an toàn để báo có vật trong khoảng 15 cm.',
-    ], size=2.3, width=110)
+    notes(sh, 252, 218, 'GHI CHÚ', [
+        'Tủ làn ra là tủ làn vào xoay 180° quanh trục đứng: các tấm cắt giống hệt, chỉ đổi decal RA.',
+        'Trục servo chĩa theo hướng xe chạy, cao 85 so với mặt đường, cách vách phía làn 13. Cần barie quay lên trong mặt phẳng song song vách C4.',
+        'Servo SG90 bắt vào vách sau C4: khoét 12,8 × 23,4, 2 lỗ tai Ø2,2 cách 27,5 theo chiều đứng. Đẩy đầu servo từ trong ra, tai áp mặt trong vách, bắt 2 vít M2 × 8 + đai ốc. Lấy dấu lại theo servo thật trước khi khoan.',
+        'Cần bắt lên mặt ngoài tay servo. Servo 0° = cần nằm ngang, 90° = cần dựng đứng.',
+        'SG90 kéo ≈ 1,8 kg·cm; cần mica nặng ≈ 7 g, mômen ≈ 0,06 kg·cm. Giữ cần nhẹ, không thay bằng thanh gỗ hay nhôm.',
+        'Khe IR an toàn lệch 18 về phía cần để tia quét gần dưới cần; chỉnh biến trở báo có vật trong khoảng 15 cm.',
+    ], size=2.2, width=112)
     return sh
 
 # =====================================================================================

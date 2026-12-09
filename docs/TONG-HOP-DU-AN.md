@@ -1,6 +1,6 @@
 # Tổng hợp dự án Moto-Chan – Bãi giữ xe máy thông minh
 
-Cập nhật: 09/12/2026. File này tóm tắt mọi thứ đã làm, cấu trúc repo, cách chạy, những lưu ý và việc còn lại, để người mới (hoặc Claude trên máy khác) đọc là nắm được dự án mà không cần lịch sử trò chuyện.
+Cập nhật: 10/12/2026. File này tóm tắt mọi thứ đã làm, cấu trúc repo, cách chạy, những lưu ý và việc còn lại, để người mới (hoặc Claude trên máy khác) đọc là nắm được dự án mà không cần lịch sử trò chuyện.
 
 ## 1. Dự án là gì
 
@@ -138,8 +138,9 @@ bai-giu-xe-thong-minh/
   - Đảo giữa: X 240–340, Y 60–390.
 - **Chốt:** tâm (290, 215), kích thước 90 × 100.
 - **Tủ barie:**
-  - Tủ VÀO: tâm (309, 355).
-  - Tủ RA: tâm (271, 95).
+  - Tủ VÀO: tâm (309, 340); trục servo (321; 382,5), cột đỡ cần (495; 382,5).
+  - Tủ RA: tâm (271, 110); trục servo (259; 67,5), cột đỡ cần (85; 67,5).
+  - Trục servo cao 85, chĩa theo hướng xe chạy, qua vách sau C4 của tủ. Cần barie dài 176, quay lên trong mặt phẳng song song vách C4.
 - **Camera:**
   - Đặt cách biển số 145 mm, xoay 35,8°, chúc 15°.
   - Biển số mô hình cỡ 22 × 16 mm.
@@ -255,7 +256,8 @@ Các bài nhận dạng cần cài Tesseract-OCR.
 - **GPIO34–39 không có điện trở kéo lên bên trong.** Cảm biến FC-51 đã có sẵn kéo lên trên bo nên nối thẳng được. Cấp 3,3 V cho FC-51, **không cấp 5 V**.
 - **Còi** là module 3 chân, kêu khi chân điều khiển LOW (`BUZZER_ACTIVE_LOW 1`). Còi kêu liên tục ngay khi bật nguồn thì đổi thành 0.
 - **Lắp servo:** đặt servo về 0° trước rồi mới gắn cần nằm ngang.
-- **Servo là SG90** (TS90M cùng cỡ), không phải MG996R. SG90 chỉ kéo khoảng 1,8 kg·cm nên cần barie phải nhẹ: cần mica 150 × 8 × 4 nặng khoảng 6 g là đủ, đừng thay bằng thanh gỗ hay nhôm. Lỗ khoét vách tủ 23,4 × 12,8, 2 lỗ tai cách 27,5; lấy dấu lại theo servo thật trước khi khoan.
+- **Servo là SG90** (TS90M cùng cỡ), không phải MG996R. SG90 chỉ kéo khoảng 1,8 kg·cm nên cần barie phải nhẹ: cần mica 176 × 8 × 4 nặng khoảng 7 g là đủ, đừng thay bằng thanh gỗ hay nhôm.
+- **Servo bắt vào vách sau C4 của tủ**, trục chĩa theo hướng xe chạy (làn vào: về phía bãi; làn ra: về phía đường). Khoét C4 lỗ 12,8 × 23,4, 2 lỗ tai cách 27,5 theo chiều đứng, trục cách vách phía làn 13; lấy dấu lại theo servo thật trước khi khoan. Trước 10/12/2026 bản vẽ đặt trục servo ngang qua làn, lắp như vậy servo không nâng được cần.
 - **Hai servo cùng kẹt** (khoảng 0,7 A mỗi chiếc) thì nhánh 5 V vẫn chỉ khoảng 2,6 A, dưới mức 5 A của mạch hạ áp. Cầu chì 4 A chỉ ngắt khi chập.
 
 ### Phần mềm
@@ -322,6 +324,7 @@ Các bài nhận dạng cần cài Tesseract-OCR.
 7. **Bàn giao:** bảng mua sắm linh kiện, file tổng hợp này, đưa bộ kiểm thử vào repo.
 8. **Bỏ loa (12/2026):** mô hình không dùng loa nữa. Bỏ DFPlayer Mini, loa 3 W, thẻ nhớ và điện trở 1 kΩ ở chân TX2; GPIO16, GPIO17 để trống. Còi kêu theo 5 kiểu thay giọng nói (định dạng lệnh MQTT giữ nguyên). Đã sửa firmware, Wokwi, bản vẽ, rập, phối cảnh lắp ráp và tài liệu.
 9. **Đổi servo MG996R sang SG90 (09/12/2026):** sửa lỗ khoét vách tủ barie (BV-06, rập tờ 5–6), kích thước servo (BV-10), vật tư và ngân sách nguồn (BV-11), sơ đồ nối dây (BV-08), phối cảnh lắp ráp, chú thích firmware. Mạch điện, chân cắm J2, J3 và code điều khiển giữ nguyên.
+10. **Sửa hướng trục servo (10/12/2026):** trục servo trước đây chĩa ngang qua làn, trong khi cần barie quay quanh trục dọc đường, nên servo không nâng được cần. Nay servo bắt vào vách sau C4, trục chĩa theo hướng xe chạy, cần dài 176 áp song song vách. Hai tủ dời 15 mm về phía chốt để cột đỡ cần vẫn nằm trên vỉa hè; khe IR an toàn lệch 18 về phía cần. Đã sửa `geom.py`, BV-01, BV-02, BV-06, rập tờ 5, 6, 8, 9, 10 và phối cảnh lắp ráp. `index.html`, `phoi-canh-3d.html` và ảnh minh hoạ trên BV-01 là bản đóng gói cũ, vẫn vẽ tủ ở vị trí cũ (chỉ để minh hoạ).
 
 ## 9. Tài liệu nằm ngoài repo
 

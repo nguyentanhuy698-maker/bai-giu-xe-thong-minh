@@ -101,14 +101,15 @@ class Sheet:
         for X in xs:
             px = ox + X * k
             self.line(px, y0, px, y1)
-            self.text(px - 0.6, y1 + (1 if y1 > y0 else -1) * 0.8 + (len(str(X)) * size * 0.6 if y1 > y0 else 0), str(X), size=size, rot=-90, anchor='start')
+            t = f'{X:g}'.replace('.', ',')
+            self.text(px - 0.6, y1 + (1 if y1 > y0 else -1) * 0.8 + (len(t) * size * 0.6 if y1 > y0 else 0), t, size=size, rot=-90, anchor='start')
         self.out.append(f'<circle cx="{ox:.2f}" cy="{(y0 + y1) / 2:.2f}" r="0.9" fill="none" stroke="#000" stroke-width="0.25"/>')
 
     def ordy(self, oy, x0, x1, ys, k, size=2.6):
         for Y in ys:
             py = oy - Y * k
             self.line(x0, py, x1, py)
-            self.text(x1 - 0.8 if x1 < x0 else x1 + 0.8, py + size * 0.35, str(Y), size=size, anchor='end' if x1 < x0 else 'start')
+            self.text(x1 - 0.8 if x1 < x0 else x1 + 0.8, py + size * 0.35, f'{Y:g}'.replace('.', ','), size=size, anchor='end' if x1 < x0 else 'start')
 
     def diam(self, cx, cy, r, text, ang=45, lead=8):
         a = math.radians(-ang)

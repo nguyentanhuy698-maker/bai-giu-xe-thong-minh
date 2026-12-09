@@ -158,21 +158,22 @@ def page_roof():
 
 # =================== TỦ BARIE ===================
 def page_cabinet(word):
-    pg = Page(f'TỦ BARIE {word} + CẦN BARIE (mica vàng 3 mm, cần mica trắng 4 mm)', 'C1 nhìn từ mặt ngoài phía làn; đầu servo đẩy từ trong ra qua lỗ khoét')
-    feats = [('cut', 34.9, 64, 23.4, 12.8)] + [('hole', 34.9 + a, 64, 2.2) for a in (-13.75, 13.75)] + [('slot', 30, 6, 15, 7)]
-    part(pg, 10, 24, 60, 94, 'C1 – Vách phía làn', 1, 'mica vàng 3', feats, note='servo SG90: khoét 23,4 × 12,8, tâm cách mép trái 34,9')
+    pg = Page(f'TỦ BARIE {word} + CẦN BARIE (mica vàng 3 mm, cần mica trắng 4 mm)', 'Các tấm nhìn từ mặt ngoài. Servo bắt vào C4, đầu servo đẩy từ trong ra qua lỗ khoét')
+    part(pg, 10, 24, 60, 94, 'C1 – Vách phía làn', 1, 'mica vàng 3', [('slot', 48, 6, 15, 7)], note='khe IR an toàn lệch về phía C4')
     part(pg, 76, 24, 60, 94, 'C2 – Vách phía đảo', 1, 'mica vàng 3', [('hole', 4, 4, 3.2), ('hole', 56, 4, 3.2), ('hole', 4, 90, 3.2), ('hole', 56, 90, 3.2)], note='tháo được')
     part(pg, 142, 24, 44, 94, 'C3 – Vách trước', 1, 'mica vàng 3', [('mark', 22, 74, 36, 18, f'decal {word}')])
-    part(pg, 10, 130, 44, 94, 'C4 – Vách sau', 1, 'mica vàng 3')
+    part(pg, 10, 130, 44, 94, 'C4 – Vách sau', 1, 'mica vàng 3', [('cut', 10, 58.6, 12.8, 23.4), ('hole', 10, 44.85, 2.2), ('hole', 10, 72.35, 2.2)], note='servo SG90; mép trái giáp C1')
     part(pg, 60, 130, 54, 64, 'C5 – Nắp', 1, 'mica xám 3')
     part(pg, 120, 130, 50, 60, 'C6 – Đế', 1, 'cao su / Formex 6', [('hole', 25, 30, 12)])
     # cần barie
     x, y = 10, 238
-    pg.rect(x, y, 150, 8, sw=0.35)
-    for i in range(1, 8): pg.rect(x + 20 * i - 10, y, 10, 8, sw=0.15, dash='1.5 1')
-    for xh in (5, 13): pg.circ(x + xh, y + 4, 0.75); pg.center(x + xh, y + 4)
-    pg.t(x, y - 1.5, 'CB – Cần barie 150 × 8 (mica trắng 4) · 2 lỗ Ø1,5 (vít tự ren kèm servo) · khung gạch: decal đỏ 10 × 8', 2.3, w='bold')
-    pg.rect(x + 156, y - 1, 8, 10, sw=0.35); pg.t(x + 166, y + 5, 'đầu cao su 8 × 10', 2.1)
+    pg.rect(x, y, 176, 8, sw=0.35)
+    for i in range(1, 9): pg.rect(x + 20 * i + 6, y, 10, 8, sw=0.15, dash='1.5 1')
+    pg.circ(x + 6, y + 4, 2.5); pg.center(x + 6, y + 4, 2.5)
+    for xh in (14, 20): pg.circ(x + xh, y + 4, 0.75); pg.center(x + xh, y + 4)
+    pg.t(x, y - 1.5, 'CB – Cần barie 176 × 8 (mica trắng 4) · lỗ Ø5 tâm trục, 2 lỗ Ø1,5 vít tự ren · khung gạch: decal đỏ 10 × 8', 2.3, w='bold')
+    pg.t(x, y + 13, 'Lấy dấu 2 lỗ Ø1,5 theo tay servo thật.', 2.1)
+    pg.rect(x + 180, y - 1, 8, 10, sw=0.35); pg.t(x + 184, y + 14, 'đầu cao su 8 × 10', 2.1, 'middle')
     # khối ngàm cột đỡ
     fx, fy = 170, 206
     pg.o.append(f'<polygon points="{fx},{fy} {fx},{fy+9} {fx+8},{fy+9} {fx+8},{fy} {fx+6.5},{fy} {fx+6.5},{fy+5} {fx+1.5},{fy+5} {fx+1.5},{fy}" fill="none" stroke="#000" stroke-width="0.35"/>')
@@ -224,9 +225,9 @@ def page_camera():
     pg.t(hx, hy - 3, 'phương ngang', 2.2); pg.t(hx + 20, hy + 17, 'trục ống kính chúc xuống', 2.2)
 
 # =================== ĐẢO PHÂN LÀN (2 TỜ) ===================
-ISL = dict(holes=[('H1 Ø16 – chốt', 50, 155, 16), ('H2 Ø12 – tủ VÀO', 69, 295, 12), ('H3 Ø12 – tủ RA', 31, 35, 12),
+ISL = dict(holes=[('H1 Ø16 – chốt', 50, 155, 16), ('H2 Ø12 – tủ VÀO', 69, 280, 12), ('H3 Ø12 – tủ RA', 31, 50, 12),
                   ('H4 Ø8 – cột camera VÀO', 90, 13, 8), ('H5 Ø8 – cột camera RA', 10, 317, 8)],
-           marks=[('đế chốt 98 × 108', 50, 155, 98, 108), ('tủ VÀO 50 × 60', 69, 295, 50, 60), ('tủ RA 50 × 60', 31, 35, 50, 60)],
+           marks=[('đế chốt 98 × 108', 50, 155, 98, 108), ('tủ VÀO 50 × 60', 69, 280, 50, 60), ('tủ RA 50 × 60', 31, 50, 50, 60)],
            circles=[(90, 13, 20), (10, 317, 20)])
 def page_island(part_no):
     lo, hi = (0, 175) if part_no == 1 else (165, 330)
@@ -305,20 +306,21 @@ def page_base():
     pg.t(x + 30, y + 34, 'khoét 24 × 15', 2.1, 'middle'); pg.t(x + 30, y + 10, 'đoạn sườn cao 40', 2.1, 'middle')
     pg.t(x, y + 47, 'Tâm rãnh tại Y = 120 và Y = 330', 2.1); pg.t(x, y + 51, '(tính từ mép đế phía đường)', 2.1)
     # lỗ cột đỡ cần trên vỉa hè
-    for i, (nm, u, v) in enumerate((('Vỉa hè PHẢI – cột đỡ cần VÀO', 5, 305), ('Vỉa hè TRÁI – cột đỡ cần RA', 85, 25))):
+    # tâm lỗ: vỉa hè phải u = 5 (từ mép giáp làn), v = 322,5 (từ đầu phía đường); vỉa hè trái u = 85, v = 7,5
+    for i, (nm, u, v) in enumerate((('Vỉa hè PHẢI – cột đỡ cần VÀO', 5, 322.5), ('Vỉa hè TRÁI – cột đỡ cần RA', 85, 7.5))):
         x, y = 140, 92 + i * 62
-        w_ = 70 if i == 0 else 90
         # vẽ góc vỉa hè 40 × 40 quanh lỗ
-        u0 = max(0, u - 20); v0 = max(0, v - 20)
+        u0 = 0 if i == 0 else 50; v0 = 290 if i == 0 else 0
         pg.rect(x, y, 40, 40, sw=0.2, dash='2 1')
         cx, cy = x + (u - u0), y + 40 - (v - v0)
         pg.circ(cx, cy, 2.5); pg.center(cx, cy, 2.5)
         pg.t(x, y - 1.5, nm, 2.3, w='bold')
         if i == 0:
-            pg.line(x, y, x, y + 40, 0.35); pg.t(x + 2, y + 44, 'mép vỉa hè giáp làn = cạnh trái', 2); pg.t(x + 2, y + 47.5, 'tâm cách cạnh 5, cách đầu phía đường 305', 2)
+            pg.line(x, y, x, y + 40, 0.35); pg.line(x, y, x + 40, y, 0.35)
+            pg.t(x, y + 44, 'cạnh trái giáp làn, cạnh trên phía bãi', 2); pg.t(x, y + 47.5, 'tâm cách cạnh trái 5, cách cạnh trên 7,5', 2)
         else:
             pg.line(x + 40, y, x + 40, y + 40, 0.35); pg.line(x, y + 40, x + 40, y + 40, 0.35)
-            pg.t(x, y + 44, 'cạnh phải giáp làn, cạnh dưới phía đường', 2); pg.t(x, y + 47.5, 'tâm cách cạnh phải 5, cách cạnh dưới 25', 2)
+            pg.t(x, y + 44, 'cạnh phải giáp làn, cạnh dưới phía đường', 2); pg.t(x, y + 47.5, 'tâm cách cạnh phải 5, cách cạnh dưới 7,5', 2)
         pg.t(cx + 4, cy + 1, 'Ø5 sâu 8', 2.1)
 
 def build(outdir):
