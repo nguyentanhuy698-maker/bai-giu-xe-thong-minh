@@ -40,6 +40,7 @@ Laptop ở chốt chạy broker Mosquitto, máy chủ nhận dạng biển số 
 | Phối cảnh 3D và phối cảnh lắp ráp từ linh kiện thật | Xong | `phoi-canh-3d.html`, `lap-rap-3d.html` |
 | Bản vẽ kỹ thuật 11 tờ A3 (TCVN) | Xong | `docs/ban-ve-ky-thuat.pdf` |
 | Rập cắt 1:1, 10 tờ A4 | Xong | `docs/rap-cat-1-1-A4.pdf` |
+| Chi tiết in 3D: cụm camera, tủ barie, cột đỡ cần, thân chốt | Có file STL, **chưa in thử** | `tools/in-3d/` |
 | Firmware Wokwi (nút nhấn thay RC522) | Chạy được trên Wokwi | `wokwi/` |
 | Firmware mạch thật (trụ điều khiển) | Viết xong, kiểm cú pháp, **chưa nạp mạch thật** | `firmware/tru_dieu_khien/` |
 | Firmware ESP32-CAM | Viết xong, kiểm cú pháp, **chưa nạp** | `firmware/camera_bien_so/` |
@@ -80,6 +81,7 @@ bai-giu-xe-thong-minh/
 ├── src3d/                     Mã nguồn lap-rap-3d.html (lap_rap.js + lap_rap_shell.html)
 └── tools/
     ├── ban-ve/                Python sinh bản vẽ (bv.py, render.py) và rập (rap.py)
+    ├── in-3d/                 Python dựng chi tiết in 3D (in3d.py) → stl/, ảnh xem trước xem/, hướng dẫn README.md
     └── kiem-thu/              Kiểm thử tự động (Playwright + MQTT), chạy bằng chay_tat_ca.py
 ```
 
@@ -293,9 +295,9 @@ Các bài nhận dạng cần cài Tesseract-OCR.
 ## 7. Việc còn lại
 
 1. Mua linh kiện theo bảng mua sắm, khoảng 1,64 triệu đồng.
-2. Cắt vỏ theo rập, làm đế, hàn bo chính theo BV-08.
+2. In thử 1 hộp camera và 1 tủ barie (`tools/in-3d/`), lắp linh kiện thật vào để kiểm khe, rồi in đủ bộ. Cắt phần còn lại theo rập (đế, kính chốt, mái, cần barie), hàn bo chính theo BV-08.
 3. Nạp firmware, thử từng khối theo quy trình 9 bước (`firmware/README.md`), ghi lại kết quả.
-4. Nạp 2 ESP32-CAM, căn góc camera bằng thước góc trên rập tờ 7.
+4. Nạp 2 ESP32-CAM, căn góc camera bằng thước góc trên rập tờ 7 (dùng chân cột in 3D thì áp cạnh phẳng của đế vào mép đảo là đúng góc).
 5. **Đo nhận dạng trên camera thật.** Nếu dưới chỉ tiêu, chụp khoảng 300 ảnh biển trên mô hình để huấn luyện YOLOv8n. Đặt file đã huấn luyện ở `server/models/bien_so.pt`, máy chủ sẽ tự dùng.
 6. Đo các testcase 1–12 trên mô hình thật, đưa số liệu vào Chương 4 của báo cáo.
 7. **Tuỳ chọn:**
@@ -325,6 +327,8 @@ Các bài nhận dạng cần cài Tesseract-OCR.
 8. **Bỏ loa (12/2026):** mô hình không dùng loa nữa. Bỏ DFPlayer Mini, loa 3 W, thẻ nhớ và điện trở 1 kΩ ở chân TX2; GPIO16, GPIO17 để trống. Còi kêu theo 5 kiểu thay giọng nói (định dạng lệnh MQTT giữ nguyên). Đã sửa firmware, Wokwi, bản vẽ, rập, phối cảnh lắp ráp và tài liệu.
 9. **Đổi servo MG996R sang SG90 (09/12/2026):** sửa lỗ khoét vách tủ barie (BV-06, rập tờ 5–6), kích thước servo (BV-10), vật tư và ngân sách nguồn (BV-11), sơ đồ nối dây (BV-08), phối cảnh lắp ráp, chú thích firmware. Mạch điện, chân cắm J2, J3 và code điều khiển giữ nguyên.
 10. **Sửa hướng trục servo (10/12/2026):** trục servo trước đây chĩa ngang qua làn, trong khi cần barie quay quanh trục dọc đường, nên servo không nâng được cần. Nay servo bắt vào vách sau C4, trục chĩa theo hướng xe chạy, cần dài 176 áp song song vách. Hai tủ dời 15 mm về phía chốt để cột đỡ cần vẫn nằm trên vỉa hè; khe IR an toàn lệch 18 về phía cần. Đã sửa `geom.py`, BV-01, BV-02, BV-06, rập tờ 5, 6, 8, 9, 10 và phối cảnh lắp ráp. `index.html`, `phoi-canh-3d.html` và ảnh minh hoạ trên BV-01 là bản đóng gói cũ, vẫn vẽ tủ ở vị trí cũ (chỉ để minh hoạ).
+11. **Chi tiết in 3D (13/12/2026):** dựng bằng Python (`tools/in-3d/in3d.py`, thư viện manifold3d) các chi tiết in thay mica và ống nhôm: cụm camera (chân cột liền tay đỡ đèn và khối vát 15°, hộp có khe giữ ESP32-CAM, mái), tủ barie có sẵn lỗ servo SG90 và khe IR, cột đỡ đầu cần, thân chốt và vách sau. Đế cột camera có cạnh phẳng áp vào mép đảo để tự đúng góc 35,8°. Ghép thử trên máy không chồng lấn, tâm ống kính cao 97 mm như BV-07. Chưa in thử. Bản vẽ BV-04, BV-06, BV-07 vẫn vẽ theo phương án mica; bảng mua sắm chưa bỏ các món được thay.
+    Cùng ngày: ESP32 dùng cổng USB-C nên cáp nối dài bắt panel đổi sang USB-C (BV-03, BV-11, rập tờ 10, bảng mua sắm).
 
 ## 9. Tài liệu nằm ngoài repo
 
