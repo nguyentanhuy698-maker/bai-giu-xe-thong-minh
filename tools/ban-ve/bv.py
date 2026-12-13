@@ -248,7 +248,7 @@ def bv03():
     sh.rect(rx, ry, 120, 40, sw=W_THICK)
     sh.text(rx + 60, ry + 46, 'Tấm khung sau (phía bãi), dày 5, cao 40', size=2.5, anchor='middle')
     # jack DC
-    jx = rx + 20; sh.circle(jx, ry + 20, 4, sw=W_THICK); sh.cross(jx, ry + 20, 4); sh.diam(jx, ry + 20, 4, 'Ø8 – jack DC 5,5/2,1', ang=-50, lead=9)
+    jx = rx + 20; sh.circle(jx, ry + 20, 5.5, sw=W_THICK); sh.cross(jx, ry + 20, 5.5); sh.diam(jx, ry + 20, 5.5, 'Ø11 – jack DC-022', ang=-50, lead=8)
     # công tắc
     sx = rx + 50; sh.rect(sx - 9.5, ry + 13.5, 19, 13, sw=W_THICK); sh.cross(sx, ry + 20, 0)
     sh.dh(sx - 9.5, sx + 9.5, ry + 13.5, -4, '19'); sh.dv(sx + 9.5, ry + 13.5, ry + 26.5, 4, '13')
@@ -275,7 +275,7 @@ def bv03():
         'Mặt đế Formex 5 mm 560 × 450; khung bao và 2 sườn Formex 5 mm cao 40, dán keo + vít M3 × 12 mỗi 100 mm.',
         'Đáy MDF 3 mm bắt vít M3 × 8 vào khung, có nắp thăm 110 × 130 dưới bo chính để kiểm tra, thay ESP32 mà không tháo đế.',
         'Rãnh đi dây trên sườn: 24 × 15, cạnh dưới cách đáy 0 (dây nằm trên đáy).',
-        'Mạch hạ áp đặt sát mặt sau, jack DC thò qua lỗ Ø8; nguồn 12 V vào → 5 V ra cầu đấu bo chính bằng dây 20 AWG.',
+        'Jack DC-022 bắt qua lỗ Ø11 (đo lại ren jack thật), siết đai ốc từ trong; dây jack → công tắc → cầu chì → mạch hạ áp đặt sát mặt sau; 5 V ra cầu đấu bo chính bằng dây 20 AWG.',
         'Bo chính bắt 4 trụ đồng M3 × 6 xuống đáy, ngay dưới chốt để dây SPI tới RC522 ngắn hơn 20 cm.',
     ], size=2.5, width=200)
     return sh

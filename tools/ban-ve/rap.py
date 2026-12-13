@@ -292,7 +292,7 @@ def page_base():
     x, y = 10, 168
     pg.rect(x, y, 120, 40, sw=0.2, dash='3 1.5')
     pg.t(x, y - 1.5, 'Khung sau – đoạn có lỗ (dán sao cho mép trái rập trùng X = 120 của khung sau)', 2.3, w='bold')
-    pg.circ(x + 20, y + 20, 4); pg.center(x + 20, y + 20, 4); pg.t(x + 20, y + 30, 'jack DC Ø8', 2.1, 'middle')
+    pg.circ(x + 20, y + 20, 5.5); pg.center(x + 20, y + 20, 5.5); pg.t(x + 20, y + 30, 'jack DC-022 Ø11', 2.1, 'middle')
     pg.rect(x + 40.5, y + 13.5, 19, 13, sw=0.35); pg.center(x + 50, y + 20)
     pg.t(x + 50, y + 32, 'công tắc 19 × 13', 2.1, 'middle')
     pg.rect(x + 89, y + 16.5, 12, 7, sw=0.35, rx=1)
