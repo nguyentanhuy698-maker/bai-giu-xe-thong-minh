@@ -77,6 +77,6 @@ Kết quả thử trên 40 ảnh tổng hợp có cùng góc nhìn với mô hì
 
 ## Mẹo để đọc chuẩn trên mô hình
 
-- **In biển số:** cỡ 22 × 16 mm, nền trắng, chữ đen đậm (Arial Black hoặc DIN), viền đen mảnh, 2 dòng `59-X1` / `123.45`. In laser trên giấy mờ (không bóng) để không bị loá.
+- **In biển số:** cỡ 44 × 30 mm (biển trống in 3D trên xe mẫu, `tools/in-3d/`), nền trắng, chữ đen đậm (Arial Black hoặc DIN), viền đen mảnh, 2 dòng `59-X1` / `123.45`. In laser trên giấy mờ (không bóng) để không bị loá.
 - **Thử nhanh khi căn camera:** `python server/nhan_dang.py http://<IP camera>/capture` in ra biển đọc được, độ tin cậy và thời gian. Ảnh được lưu ở `server/anh/kiem_tra/`.
 - **Đọc sai nhiều:** xem ảnh trong `server/anh/`. Ảnh tối thì chỉnh đèn LED chiếu biển; mờ thì vặn nhẹ ống kính OV2640 để lấy nét gần (khoảng 15 cm); biển quá nhỏ trong ảnh thì đưa camera lại gần hoặc đổi `FRAME` sang `FRAMESIZE_UXGA` trong firmware camera.

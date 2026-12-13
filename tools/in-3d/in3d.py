@@ -96,6 +96,8 @@ def tu_barie():
     body = body - box(12 - 6.4, 12 + 6.4, 26, 31, 64.6 - 11.7, 64.6 + 11.7)
     for h in (50.85, 78.35):
         body = body - cyl_y(12, h, 1.1, 26, 31)
+    # bệ kê FC-51 (IR an toàn) cao 5,5 sát vách phía làn: LED của cảm biến nằm đúng khe
+    body = body + box(-9, 22, 11, 25, 3, 8.5)
     return body
 
 def nap_tu():
@@ -111,24 +113,47 @@ def cot_do():
     return union(pin, post, fork)
 
 # =====================================================================================
-# 4. PHẦN DƯỚI CHỐT (BV-04, BV-05): đế + 3 vách + quầy, in liền; vách sau in rời để tháo bảo trì.
-#    X dọc đường, +Y về phía bãi (vách sau), Z từ mặt đảo.
+# 4. CHỐT NHÂN VIÊN (BV-04, BV-05) – in 4 phần: thân dưới, vách sau, khung kính, mái + biển tên.
+#    X dọc đường, +Y về phía bãi (vách sau), Z từ mặt đảo. Kính vẫn là mica trong 2 mm cắt rời.
 # =====================================================================================
+RC_Z = 68            # tâm RC522 trên vách bên
+LED_Z = 94           # tâm lỗ LED WS2812
+GLASS_Z0 = 100       # đáy tấm kính (đáy rãnh ở khung dưới)
+ROOF_Z = 196         # mặt dưới mái
+
 def chot_than():
     base = box(-49, 49, -54, 54, 0, 6)
     walls = box(-45, 45, -50, 47, 6, 98) - box(-42, 42, -47, 48, 6, 99)
-    counters = box(-58, -42, -22, 22, 98, 102) + box(42, 58, -22, 22, 98, 102)
     # ke bắt vách sau: 4 khối 6 × 6 ở góc sau, lỗ mồi Ø2,6 cho vít M3 tự ren
     tabs = [box(x0, x0 + 6, 41, 47, z - 3, z + 3) for x0 in (-42, 36) for z in (11, 93)]
-    body = union(base, walls, counters, *tabs)
+    parts = [base, walls] + tabs
+    for s in (-1, 1):
+        w = 42 * s                      # mặt trong vách bên
+        inward = lambda d0, d1: (w - d1, w - d0) if s > 0 else (w + d0, w + d1)
+        # gá RC522 60 × 40: 2 ray đứng + 1 gờ đáy cao 3, bo trượt từ trên xuống, tâm cao 68
+        xa, xb = inward(0, 3)
+        parts += [box(xa, xb, -32.4, -30.4, RC_Z - 22, RC_Z + 20), box(xa, xb, 30.4, 32.4, RC_Z - 22, RC_Z + 20),
+                  box(xa, xb, -20, 20, RC_Z - 22.3, RC_Z - 20.3)]
+        # 4 chốt Ø2 quanh lỗ LED giữ bo WS2812 Ø10 đúng tâm
+        xa, xb = inward(0, 2)
+        for a in (20, 160, 200, 340):          # tránh vượt mép trên vách (98)
+            yy, zz = 6.2 * math.cos(math.radians(a)), LED_Z + 6.2 * math.sin(math.radians(a))
+            parts.append(Manifold.cylinder(xb - xa, 1, 1, 32).rotate([0, 90, 0]).translate([xa, yy, zz]))
+        # bệ kê FC-51 (IR xe tới) cao 3: LED của cảm biến nằm đúng khe 15 × 7
+        xa, xb = inward(0, 31)
+        parts.append(box(xa, xb, -7, 7, 6, 9))
+    # vòng định vị còi Ø12 quanh lỗ Ø6 ở vách trước
+    ring = Manifold.cylinder(2, 7.5, 7.5, SEG) - Manifold.cylinder(2, 6.2, 6.2, SEG)
+    parts.append(ring.rotate([-90, 0, 0]).translate([-25, -47, 78]))
+    body = union(*parts)
     for x in (-40, 40):
         for z in (11, 93):
             body = body - cyl_y(x, z, 1.3, 38, 48)
     body = body - cyl(0, 0, 8, -1, 7)                                # lỗ dây H1 Ø16
-    body = body - cyl_y(-25, 78, 3, -51, -46)                        # lỗ còi Ø6 vách trước
+    body = body - cyl_y(-25, 78, 3, -51, -44)                        # lỗ còi Ø6 vách trước
     for s in (-1, 1):                                                # 2 vách bên: lỗ LED Ø5, khe IR 15 × 7
         xa, xb = (41, 46) if s > 0 else (-46, -41)
-        body = body - Manifold.cylinder(6, 2.5, 2.5, SEG).rotate([0, 90, 0]).translate([xa, 0, 94])
+        body = body - Manifold.cylinder(6, 2.5, 2.5, SEG).rotate([0, 90, 0]).translate([xa, 0, LED_Z])
         body = body - box(xa, xb, -7.5, 7.5, 8.5, 15.5)
     return body
 
@@ -140,17 +165,128 @@ def chot_vach_sau():
             p = p - cyl(x, y, 1.6, -1, 4)
     return p
 
+# Kính dựng phía trong 4 trụ góc (như kẹp giữa 4 trụ), chỉ giữ bằng rãnh ở khung dưới và ở mái:
+# kính trước/sau ở |y| 44–46, dài 86 (gối sau trụ 2 mỗi bên); kính bên ở |x| 39–41, mỗi bên 2 tấm,
+# chừa cửa đưa thẻ 36 ở giữa.
+def _glass_slots(z0, z1, w=2.3):
+    g = []
+    for s in (-1, 1):
+        g.append(box(-43.2, 43.2, s * 45 - w / 2, s * 45 + w / 2, z0, z1))          # trước, sau
+        g.append(box(s * 40 - w / 2, s * 40 + w / 2, -44.2, 44.2, z0, z1))          # bên
+    return union(*g)
+
+def chot_khung_kinh():
+    """Khung dưới (đặt trên mép vách, cao 98–102) + 2 quầy + 4 trụ góc 4 × 4."""
+    rim = box(-45, 45, -50, 50, 98, 102) - box(-37, 37, -42, 42, 97, 103)
+    counters = box(-58, -40, -22, 22, 98, 102) + box(40, 58, -22, 22, 98, 102)
+    posts = union(*[box(x0, x0 + 4, y0, y0 + 4, 102, ROOF_Z + 3) for x0 in (-45, 41) for y0 in (-50, 46)])
+    frame = union(rim, counters, posts)
+    frame = frame - _glass_slots(GLASS_Z0, 103)                  # rãnh kính sâu 2 ở khung dưới
+    # không làm gờ định vị bên dưới: gờ sẽ phải in treo. Khung có mép ngoài trùng mép vách, dán keo 502.
+    return frame
+
+def chot_mai():
+    """Mái 106 × 116 dày 6 + viền biển tên 108 × 118 cao 22 (mái 6 + biển 16), có hốc ôm trụ và rãnh kính."""
+    plate = box(-53, 53, -58, 58, ROOF_Z, ROOF_Z + 6)
+    band = box(-54, 54, -59, 59, ROOF_Z, ROOF_Z + 22) - box(-51, 51, -56, 56, ROOF_Z + 6, ROOF_Z + 23)
+    roof = plate + band
+    roof = roof - _glass_slots(ROOF_Z - 1, ROOF_Z + 3)
+    for x0 in (-45.2, 40.8):
+        for y0 in (-50.2, 45.8):
+            roof = roof - box(x0, x0 + 4.4, y0, y0 + 4.4, ROOF_Z - 1, ROOF_Z + 3.4)
+    return roof
+
+# =====================================================================================
+# 5. CẦN BARIE (BV-06, CB) – 176 × 8 dày 4, lỗ Ø5 tâm trục, 2 lỗ Ø1,5 bắt tay servo, đầu chặn 8 × 10 × 6.
+#    In nằm, độ đặc 15 %: nhẹ hơn cần mica (~7 g) nên SG90 càng dư lực.
+# =====================================================================================
+def can_barie():
+    # Cần 176 × 8 dày 4 (từ tâm trục lùi 6 đến trước 170), thêm đầu 8 dài, thòng xuống 5 để nằm trong rãnh
+    # ngàm cột đỡ (đáy rãnh cao 76, cần đóng có mép dưới cao 81). Đầu cần dày 4, rãnh rộng 5.
+    arm = box(0, 184, 0, 8, 0, 4) + box(176, 184, -5, 8, 0, 4)
+    arm = arm - cyl(6, 4, 2.5, -1, 5) - cyl(14, 4, 0.75, -1, 5) - cyl(20, 4, 0.75, -1, 5)
+    for i in range(1, 9):                     # rãnh nông 0,4 đánh dấu chỗ dán 8 sọc decal 10 × 8
+        arm = arm - box(20 * i + 6, 20 * i + 16, -1, 9, 3.6, 5)
+    return arm
+
+
+# =====================================================================================
+# 5b. XE MÁY MẪU 1:10 – khối đơn giản dáng xe tay ga, để chạy thử trên mô hình. Thứ quan trọng là BIỂN SỐ:
+#     biển to 44 × 30 (gấp đôi biển 1:10) cho camera đọc dễ. Camera nhìn xéo 35,8° nên biển trông còn tỉ lệ
+#     ≈ 1,2, vẫn nằm trong khoảng 1,05–2,0 mà server/nhan_dang.py lọc. Tâm biển cao 58 như BV-07.
+#     Toạ độ xe: +X về phía trước, X = 0 là mặt biển số sau, Y = 0 giữa xe, Z = 0 mặt đường.
+#     In: tách 2 nửa trái/phải theo mặt Y = 0, úp mặt cắt xuống bàn, không cần support; 2 lỗ Ø1,8 cắm
+#     đoạn nhựa 1,75 để ghép đúng rồi dán keo 502. Biển in rời màu trắng, KHÔNG in số: dán decal biển lên.
+# =====================================================================================
+PLATE_W, PLATE_H, PLATE_ZC = 44.0, 30.0, 58.0
+WB_R, WB_X0, WB_X1 = 28.0, 34.0, 158.0          # bán kính bánh, tâm bánh sau, tâm bánh trước
+
+def _sph(x, y, z, r):
+    return Manifold.sphere(r, 32).translate([x, y, z])
+
+def _hull(*pts):                    # bao lồi của các quả cầu (x, y, z, r)
+    return Manifold.batch_hull([_sph(*p) for p in pts])
+
+def _rbox(x0, x1, y, z0, z1, r=4):  # khối bo tròn, rộng ±y
+    return _hull(*[(x, sy * (y - r), z, r) for x in (x0 + r, x1 - r) for sy in (-1, 1) for z in (z0 + r, z1 - r)])
+
+def _wheel(cx, w):
+    return Manifold.cylinder(w, WB_R, WB_R, SEG, True).rotate([90, 0, 0]).translate([cx, 0, WB_R])
+
+def xe_may_full():
+    parts = [_wheel(WB_X0, 12), _wheel(WB_X1, 10),
+             _rbox(6, 96, 18, 32, 72, 5),                     # thân sau
+             _rbox(12, 90, 16, 68, 80, 5),                    # yên
+             _rbox(86, 132, 17, 20, 34, 4),                   # sàn để chân
+             _hull((128, -18, 26, 4), (128, 18, 26, 4), (142, -18, 30, 4), (142, 18, 30, 4),
+                   (130, -17, 100, 4), (130, 17, 100, 4), (146, -15, 102, 4), (146, 15, 102, 4)),   # yếm trước + đầu
+             _hull((146, 0, 96, 5), (WB_X1, 0, WB_R, 4)),     # càng trước
+             Manifold.cylinder(60, 2.5, 2.5, 32, True).rotate([90, 0, 0]).translate([138, 0, 105]),  # tay lái
+             box(0, 6, -PLATE_W / 2 - 2, PLATE_W / 2 + 2, PLATE_ZC - PLATE_H / 2 - 2, PLATE_ZC + PLATE_H / 2 + 2)]  # bảng gắn biển
+    bike = union(*parts)
+    # hốc đặt biển sâu 1,2, rộng hơn biển 0,4
+    bike = bike - box(-1, 1.2, -PLATE_W / 2 - 0.2, PLATE_W / 2 + 0.2, PLATE_ZC - PLATE_H / 2 - 0.2, PLATE_ZC + PLATE_H / 2 + 0.2)
+    return bike
+
+_PINS = ((50, 52), (110, 27))      # (x, z) 2 lỗ chốt ghép trên mặt cắt
+
+def xe_may_trai():
+    half = xe_may_full() ^ box(-5, 200, 0, 50, -1, 140)
+    for x, z in _PINS:
+        half = half - cyl_y(x, z, 0.9, -1, 4)
+    return half.rotate([90, 0, 0])            # mặt cắt Y = 0 úp xuống bàn
+
+def xe_may_phai():
+    half = xe_may_full() ^ box(-5, 200, -50, 0, -1, 140)
+    for x, z in _PINS:
+        half = half - cyl_y(x, z, 0.9, -4, 1)
+    return half.rotate([-90, 0, 0])
+
+def xe_bien_so():
+    """Biển số trống 44 × 30 dày 1,2, bo góc 2, viền nổi 0,4 – không in số, dán decal biển lên lòng biển."""
+    r = 2.0
+    plate = Manifold.batch_hull([cyl(sx * (PLATE_W / 2 - r), sy * (PLATE_H / 2 - r), r, 0, 1.2) for sx in (-1, 1) for sy in (-1, 1)])
+    rim = plate.translate([0, 0, 1.2]) - Manifold.batch_hull([cyl(sx * (PLATE_W / 2 - r - 0.6), sy * (PLATE_H / 2 - r - 0.6), r, 1.1, 1.7) for sx in (-1, 1) for sy in (-1, 1)])
+    rim = rim ^ box(-30, 30, -30, 30, 0, 1.6)
+    return plate + rim
+
 # =====================================================================================
 PARTS = [
     # tên file, hàm, số lượng, vật liệu/màu gợi ý, cách đặt trên bàn in
     ('camera_chan_cot', chan_cot, 2, 'PLA/PETG xám', 'đứng, đế xuống bàn; cần support cho tay đỡ và khay đèn'),
     ('camera_hop', hop_camera, 2, 'PLA trắng', 'đứng, đáy xuống bàn'),
-    ('camera_mai', mai_camera, 2, 'PLA xám', 'úp, mặt 40 × 38 xuống bàn'),
+    ('camera_mai', mai_camera, 2, 'PLA teal', 'úp, mặt 40 × 38 xuống bàn'),
     ('tu_barie', tu_barie, 2, 'PLA vàng', 'đứng, đáy xuống bàn'),
     ('tu_barie_nap', nap_tu, 2, 'PLA vàng', 'mặt 54 × 64 xuống bàn'),
+    ('can_barie', can_barie, 2, 'PLA trắng, độ đặc 15 %', 'nằm, mặt 184 × 8 xuống bàn'),
     ('cot_do_can', cot_do, 2, 'PETG hoặc PLA', 'đứng, chốt xuống dưới (in kèm brim)'),
-    ('chot_than', chot_than, 1, 'PLA xám', 'đứng, đế xuống bàn; cần support dưới 2 quầy'),
+    ('chot_than', chot_than, 1, 'PLA xám', 'đứng, đế xuống bàn'),
     ('chot_vach_sau', chot_vach_sau, 1, 'PLA xám', 'nằm'),
+    ('chot_khung_kinh', chot_khung_kinh, 1, 'PLA xám', 'đứng, khung dưới xuống bàn; cần support dưới 2 quầy'),
+    ('chot_mai', chot_mai, 1, 'PLA teal', 'giữ nguyên chiều, mặt dưới mái xuống bàn'),
+    ('xe_may_trai', xe_may_trai, 1, 'PLA màu tuỳ ý', 'mặt cắt xuống bàn'),
+    ('xe_may_phai', xe_may_phai, 1, 'PLA cùng màu nửa trái', 'mặt cắt xuống bàn'),
+    ('xe_bien_so', xe_bien_so, 4, 'PLA trắng', 'nằm, mặt sau xuống bàn'),
 ]
 
 def to_trimesh(m):
@@ -214,6 +350,86 @@ def camera_lap_rap():
     roof = place(mai_camera().rotate([0, 180, 0]).translate([0, 0, HB['H'] + 2]))
     return foot, box_, roof
 
+def chot_lap_rap():
+    """Ghép thử chốt: thân, vách sau, khung kính, mái và các tấm kính mica (để kiểm va chạm)."""
+    panel = chot_vach_sau().rotate([90, 0, 0]).translate([0, 50, 6])
+    gz0, gz1 = GLASS_Z0 + 0.1, ROOF_Z + 2
+    glass = union(box(-42.75, 42.75, -46, -44, gz0, gz1), box(-42.75, 42.75, 44, 46, gz0, gz1),
+                  *[box(s * 40 - 1, s * 40 + 1, y0, y1, gz0, gz1) for s in (-1, 1) for (y0, y1) in ((-43.9, -18.1), (18.1, 43.9))])
+    return dict(than=chot_than(), vach_sau=panel, khung=chot_khung_kinh(), mai=chot_mai(), kinh=glass)
+
+
+def _ray_dist(tm, o, d):
+    """Khoảng cách dọc tia o + t·d tới các mặt của lưới (Möller–Trumbore, không cần rtree)."""
+    o = np.asarray(o, float); d = np.asarray(d, float)
+    tri = tm.triangles; e1 = tri[:, 1] - tri[:, 0]; e2 = tri[:, 2] - tri[:, 0]
+    pv = np.cross(d, e2); det = (e1 * pv).sum(1); ok = np.abs(det) > 1e-12
+    inv = np.where(ok, 1 / np.where(ok, det, 1), 0); tv = o - tri[:, 0]
+    u = (tv * pv).sum(1) * inv; qv = np.cross(tv, e1); v = (qv * d).sum(1) * inv; t = (qv * e2).sum(1) * inv
+    m = ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-6)
+    return t[m]
+
+def lan_vao_lap_rap():
+    """Ghép thử cả làn VÀO theo toạ độ bãi (geom.py): xe dừng ở chỗ quẹt thẻ, biển số tại PLATE_IN (415; 191), cao 58."""
+    ISL = 15
+    P = {}
+    P['dao'] = box(240, 340, 60, 390, 0, ISL) + box(490, 560, 60, 390, 0, 8)
+    ch = chot_lap_rap()
+    P['chot'] = union(ch['than'], ch['vach_sau'], ch['khung'], ch['mai']).translate([290, 215, ISL])
+    P['kinh'] = ch['kinh'].translate([290, 215, ISL])
+    P['tu'] = (tu_barie() + nap_tu().rotate([0, 180, 0]).translate([0, 0, 108])).translate([309, 340, ISL])
+    # cần: x dọc cần, y cao, z dày → quay +90° quanh X (y → Z, z → −Y)
+    P['can'] = can_barie().rotate([90, 0, 0]).translate([321 - 6, 382.5 + 2, 85 - 4])
+    P['cot_do'] = cot_do().translate([495, 382.5, 8])
+    foot, box_, roof = camera_lap_rap()
+    P['camera'] = union(foot, box_, roof).translate([330, 73, ISL])
+    bike = xe_may_full()
+    plate = xe_bien_so().rotate([0, -90, 0]).translate([0, 0, PLATE_ZC])
+    P['xe'] = bike.rotate([0, 0, 90]).translate([415, 191, 0])
+    P['bien'] = plate.rotate([0, 0, 90]).translate([415, 191, 0])
+    return P
+
+def kiem_tra_lan():
+    P = lan_vao_lap_rap()
+    print('— Ghép thử làn VÀO —')
+    for k in ('dao', 'chot', 'kinh', 'tu', 'can', 'cot_do', 'camera'):
+        print(f'  xe ∩ {k}: {(P["xe"] ^ P[k]).volume():.2f} mm³')
+    for a, b in (('can', 'cot_do'), ('can', 'tu'), ('cot_do', 'dao'), ('tu', 'dao'), ('camera', 'dao'), ('chot', 'dao')):
+        print(f'  {a} ∩ {b}: {(P[a] ^ P[b]).volume():.2f} mm³')
+    # cần đóng: mép dưới đầu cần nằm trên đáy rãnh ngàm bao nhiêu
+    bb = P['can'].bounding_box(); print(f'  cần đóng: đáy đầu cần cao {bb[2]:.1f}, đầu cần tới X = {bb[3]:.1f}')
+    # tầm nhìn camera → biển số: tia từ ống kính tới 9 điểm trên biển, xem có vật nào chắn
+    tms = {k: to_trimesh(v) for k, v in P.items()}
+    lens = np.array([330 + 9.5 * math.sin(math.radians(YAW)), 73 + 9.5 * math.cos(math.radians(YAW)), 97.0])
+    hit_total = 0
+    hw, hh = PLATE_W / 2 - 1, PLATE_H / 2 - 1
+    for dx in (-hw, 0, hw):
+        for dz in (-hh, 0, hh):
+            tgt = np.array([415 + dx, 190.5, PLATE_ZC + dz]); d = tgt - lens; L = np.linalg.norm(d); d /= L
+            for k in ('dao', 'chot', 'kinh', 'tu', 'can', 'cot_do', 'xe'):
+                t = _ray_dist(tms[k], lens, d)
+                if (t < L - 0.5).any():
+                    hit_total += 1; print(f'  tia tới điểm biển ({dx:.0f}, {dz:.0f}) bị {k} chắn')
+    print(f'  tầm nhìn tới biển: {"thông" if hit_total == 0 else "BỊ CHẮN"}; khoảng cách {np.linalg.norm(np.array([415, 191, 58]) - lens):.0f} mm')
+    # biển trong ảnh SVGA 800 × 600, ống kính OV2640 thường (góc ngang ≈ 52°): rộng bao nhiêu điểm ảnh
+    dist = np.linalg.norm(np.array([415, 191, 58]) - lens); fpx = 400 / math.tan(math.radians(26))
+    wpx = PLATE_W * math.cos(math.radians(YAW)) / dist * fpx; hpx = PLATE_H * math.cos(math.radians(TILT)) / dist * fpx
+    print(f'  biển trong ảnh 800 × 600: ≈ {wpx:.0f} × {hpx:.0f} px, tỉ lệ trông thấy {wpx / hpx:.2f}, chiếm {wpx * hpx / 4800:.1f} % khung')
+    # IR xe tới (vách bên chốt, cao 12 + 15) và IR an toàn (vách tủ) có thấy xe không
+    for nm, o in (('IR xe tới (chốt)', [335.5, 215, ISL_ + 12]), ('IR an toàn (tủ)', [334.5, 358, ISL_ + 12])):
+        t = _ray_dist(tms['xe'], o, [1, 0, 0])
+        print(f'  {nm}: ' + (f'gặp xe cách {t.min():.0f} mm' if len(t) else 'không gặp xe'))
+    return P
+ISL_ = 15
+
+def _show_assembly(parts, colors, path, title, checks):
+    for a, b in checks:
+        print(f'kiểm tra chồng lấn {a} ∩ {b}: {(parts[a] ^ parts[b]).volume():.2f} mm³')
+    tms = [to_trimesh(parts[k]) for k in parts]
+    tm = trimesh.util.concatenate(tms)
+    fc = np.vstack([np.tile(np.array(colors[k]), (len(t.faces), 1)) for k, t in zip(parts, tms)])
+    preview(trimesh.Trimesh(tm.vertices, tm.faces, process=False), path, title, colors=fc)
+
 def main():
     os.makedirs(OUT, exist_ok=True); os.makedirs(VIEW, exist_ok=True)
     only = set(sys.argv[1:])
@@ -240,6 +456,16 @@ def main():
         fc = np.vstack([np.tile(c, (len(p.faces), 1)) for p, c in zip(parts, cols)])
         tm2 = trimesh.Trimesh(tm.vertices, tm.faces, process=False)
         preview(tm2, os.path.join(VIEW, 'camera_lap_rap.png'), 'Cụm camera ghép thử (chưa in)', colors=fc)
+    if not only or 'lap_rap' in only:
+        P = chot_lap_rap()
+        C = dict(than=(0.55, 0.57, 0.6), vach_sau=(0.45, 0.47, 0.5), khung=(0.62, 0.64, 0.67), mai=(0.06, 0.49, 0.55), kinh=(0.75, 0.88, 0.95))
+        _show_assembly(P, C, os.path.join(VIEW, 'chot_lap_rap.png'), 'Chốt ghép thử (chưa in)',
+                       [('than', 'khung'), ('than', 'vach_sau'), ('khung', 'vach_sau'), ('khung', 'mai'), ('kinh', 'khung'), ('kinh', 'mai'), ('kinh', 'than')])
+    if not only or 'lan_vao' in only:
+        P = kiem_tra_lan()
+        C = dict(dao=(0.78, 0.79, 0.8), chot=(0.45, 0.47, 0.5), kinh=(0.75, 0.88, 0.95), tu=(0.96, 0.78, 0.1),
+                 can=(0.97, 0.97, 0.95), cot_do=(0.9, 0.9, 0.9), camera=(0.06, 0.49, 0.55), xe=(0.85, 0.25, 0.2), bien=(1, 1, 1))
+        _show_assembly(P, C, os.path.join(VIEW, 'lan_vao_lap_rap.png'), 'Làn vào ghép thử với xe mẫu (chưa in)', [])
     return rows
 
 if __name__ == '__main__':
