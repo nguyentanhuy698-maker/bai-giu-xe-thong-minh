@@ -256,7 +256,7 @@ def bv03():
     ux = rx + 95; sh.rect(ux - 6, ry + 16.5, 12, 7, sw=W_THICK, rx=1)
     for dxh in (-14, 14): sh.circle(ux + dxh, ry + 20, 1.6, sw=W_THICK); sh.cross(ux + dxh, ry + 20, 1.6)
     sh.dh(ux - 14, ux + 14, ry + 20, -9, '28'); sh.dh(ux - 6, ux + 6, ry + 23.5, 4, '12')
-    sh.leader(ux - 14, ry + 20, ux - 30, ry + 33, '2 lỗ Ø3,2 bắt cổng USB nối dài', size=2.3)
+    sh.leader(ux - 14, ry + 20, ux - 30, ry + 33, '2 lỗ Ø3,2 bắt cổng USB-C (đo lại theo cáp)', size=2.3)
     sh.dh(rx, jx, ry + 40, 5, '20'); sh.dh(rx, sx, ry + 40, 10, '50'); sh.dh(rx, ux, ry + 40, 15, '95')
     sh.dv(rx + 120, ry + 20, ry + 40, 5, '20')
     sh.text(rx, ry - 2, 'Gốc đo: mép trái tấm khung sau; khoảng cách X tính từ X = 120 trên mặt bằng', size=2.2)
@@ -941,7 +941,7 @@ def bv11():
             ['Cầu chì tự phục hồi', '4 A', '1', 'F1'], ['Dây', '20 AWG đỏ, đen', '2 m', 'nguồn 5 V, servo'],
             ['Dây', '26 AWG 5 màu', '5 m', 'tín hiệu'], ['Ống co nhiệt', 'Ø2, Ø4', '1 bộ', 'mối hàn'],
             ['Ống nhôm', 'Ø12 × 1', '10 cm', 'cột camera'], ['Nhôm hộp vuông', '4 × 4', '50 cm', 'trụ chốt, tay đỡ đèn'],
-            ['Que inox', 'Ø5', '15 cm', 'cột đỡ cần'], ['Cáp USB nối dài panel', 'micro-USB 30 cm', '1', 'nạp code từ mặt sau'],
+            ['Que inox', 'Ø5', '15 cm', 'cột đỡ cần'], ['Cáp USB nối dài panel', 'USB-C đực–cái 30 cm', '1', 'nạp code từ mặt sau'],
             ['Keo, băng keo', 'keo dán mica, băng xốp 2 mặt', '1 bộ', 'dán vỏ, RC522, còi'],
             ['Chân cao su', 'Ø20', '4', 'đáy đế'], ['Decal in', 'vạch, chữ, sọc', '1 tờ A3', 'vạch sơn, biển']]
     sh.text(26, 13, 'VẬT TƯ PHỤ', size=3.2, weight='bold')

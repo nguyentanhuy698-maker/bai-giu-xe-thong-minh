@@ -297,7 +297,7 @@ def page_base():
     pg.t(x + 50, y + 32, 'công tắc 19 × 13', 2.1, 'middle')
     pg.rect(x + 89, y + 16.5, 12, 7, sw=0.35, rx=1)
     for d in (-14, 14): pg.circ(x + 95 + d, y + 20, 1.6); pg.center(x + 95 + d, y + 20)
-    pg.t(x + 95, y + 32, 'USB 12 × 7, 2 lỗ Ø3,2', 2.1, 'middle')
+    pg.t(x + 95, y + 32, 'USB-C 12 × 7, 2 lỗ Ø3,2 (đo lại theo cáp)', 2.1, 'middle')
     pg.t(x + 2, y + 38, 'mép dưới = đáy', 1.9)
     # rãnh sườn
     x, y = 140, 24
