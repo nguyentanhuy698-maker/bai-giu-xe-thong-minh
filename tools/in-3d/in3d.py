@@ -49,7 +49,7 @@ def chan_cot():
     blk = (blk - cutter).rotate([0, 0, -YAW])
     # tay đỡ đèn 4 × 4 lùi về phía đường 30, tâm cao 44 (như BV-07)
     arm = box(-2, 2, -30, -4, 42, 46)
-    # khay đèn: tấm lưng 64 × 16 + 2 gờ, khe cao 13,4 nhận thanh đèn LED USB 60 × 13 hoặc đoạn LED dây
+    # khay đèn: tấm lưng 64 × 16 + 2 gờ, khe cao 13,4 nhận đoạn LED dây 2835 bản 8, dài 50 (hoặc thanh đèn 60 × 13)
     tray = union(box(-32, 32, -32, -30, 36, 52),
                  box(-32, 32, -30, -26, 36, 37.3),
                  box(-32, 32, -30, -26, 50.7, 52))

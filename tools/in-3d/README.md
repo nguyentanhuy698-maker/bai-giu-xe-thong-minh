@@ -61,7 +61,7 @@ Trong bảng mua sắm, các dòng mica xám, mica vàng, mica trắng 4 mm, mic
 3. Đấu dây cho ESP32-CAM (xem lưu ý dưới), rồi thả bo đứng vào hộp, mặt có camera hướng ra cửa sổ: mép dưới bo vào rãnh trên sàn, mặt trước bo tì vào 2 gân trước. Chặn phía sau bo bằng 2 chấm keo nến (không làm gân sau vì sẽ chạm hàng chân header). Trượt tấm mica trong 32,7 × 46 vào rãnh phía trước.
 4. Úp hốc 9 × 9 ở đáy hộp vào khối nối. Mặt vát 15° làm camera chúc xuống. Dán bằng keo 502 hoặc keo nến.
 5. Đậy mái: chốt dưới mái cắm vào miệng hộp, không cần dán để còn mở ra được.
-6. Đèn chiếu biển số (thanh LED USB hoặc đoạn LED dây) dán vào khay ở cuối tay đỡ. Dây đèn đi vào cột qua lỗ Ø3,5 ngay dưới tay đỡ.
+6. Đèn chiếu biển số là **1 đoạn LED dây 2835 5 V**, loại 120 bóng/m, cắt 50 mm (6 bóng, khoảng 100 mA). Dán đoạn LED vào giữa khay ở cuối tay đỡ bằng băng keo 2 mặt có sẵn sau dải LED (khe khay cao 13,4, dải rộng 8 nên còn dư). Dây đèn đi vào cột qua lỗ Ø3,5 ngay dưới tay đỡ.
 
 Khi ghép thử trên máy, tâm ống kính cao khoảng 98 mm so với mặt đường (BV-07: 97), cách tâm biển khoảng 134 mm; biển nằm lệch trục camera khoảng 2,4°, gần giữa ảnh. Ở 13–15 cm phải vặn nhẹ ống kính OV2640 để lấy nét gần.
 
@@ -69,7 +69,7 @@ Khi ghép thử trên máy, tâm ống kính cao khoảng 98 mm so với mặt �
 - Phía trước bo còn khoảng 9 mm tới tấm mica cho cụm camera nhô ra. Phía sau bo còn khoảng 15 mm: đủ cho 2 hàng chân header (nhô khoảng 8,5 mm), tụ 470 µF nằm ngang và S8050 + điện trở của đèn.
 - Không đủ chỗ cho đầu Dupont cái thẳng (dài 14 mm). Dùng **đầu Dupont cái cong 90°** cắm vào chân 5V, GND: vẫn rút ra được để gắn đế nạp ESP32-CAM-MB, vì firmware camera không có nạp qua Wi-Fi. Hàn chết dây vào chân thì mỗi lần nạp lại phải tháo mối hàn.
 - Dây lên cột: 4 sợi (5V, GND camera; 2 dây đèn) chui qua lỗ Ø4 ở khối nối. Dùng **dây 26 AWG** (bọc ngoài khoảng 1 mm); dây 22 AWG thì 4 sợi không lọt Ø4.
-- Đèn chiếu biển giờ được firmware bật suốt qua GPIO13 (trước 13/12/2026 firmware không điều khiển chân này nên đèn không sáng). S8050 với điện trở 1 kΩ chỉ đủ cho đèn khoảng 120 mA như BV-11. Đèn USB 8 bóng (khoảng 500 mA) thì S8050 không mở hết, đèn yếu và transistor nóng: khi đó nối thẳng đèn vào 5V, bỏ S8050.
+- Đèn chiếu biển được firmware bật suốt qua GPIO13 → điện trở 1 kΩ → S8050 (trước 13/12/2026 firmware không điều khiển chân này nên đèn không sáng). Dòng gốc khoảng 2,6 mA, đủ cho S8050 mở hết với đoạn LED khoảng 100 mA. Đừng thay bằng đèn USB nhiều bóng (khoảng 500 mA): S8050 không mở hết, đèn yếu và transistor nóng.
 
 ### Tủ barie
 

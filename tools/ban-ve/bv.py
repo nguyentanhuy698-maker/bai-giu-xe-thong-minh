@@ -82,7 +82,7 @@ def bv01():
         ['6', 'Cần barie 176 × 8 × 4', '2', 'Mica trắng 4 mm, decal đỏ', 'BV-06'],
         ['7', 'Cột đỡ đầu cần', '2', 'Que inox Ø5 + khối mica', 'BV-06'],
         ['8', 'Cột và hộp camera', '2', 'Ống nhôm Ø12 × 1; mica 2 mm', 'BV-07'],
-        ['9', 'Đèn LED chiếu biển', '2', 'Đèn LED USB 6 bóng, cắt đầu', 'BV-07'],
+        ['9', 'Đèn LED chiếu biển', '2', 'LED dây 2835 5 V, đoạn 50 mm', 'BV-07'],
         ['10', 'Servo SG90 (hoặc TS90M)', '2', '22,6 × 12 × 30', 'BV-06, 10'],
         ['11', 'Đầu đọc RC522 + thẻ', '2', '60 × 40', 'BV-04, 10'],
         ['12', 'ESP32-CAM OV2640', '2', '27 × 40,5 × 4,5', 'BV-07, 10'],
@@ -835,7 +835,7 @@ def bv09():
     tag(sh, gx_ + 19, gy_ + 9, 'GND', 1) if False else sh.text(gx_ + 21, gy_ + 12, 'GND', size=2.0)
     sh.rect(gx_ + 14, gy_ - 22, 10, 10, sw=W_THICK, fill='#fff'); sh.text(gx_ + 19, gy_ - 16, 'LED', size=1.9, anchor='middle')
     sh.line(gx_ + 19, gy_ - 22, gx_ + 19, gy_ - 26, w=W_THICK); sh.text(gx_ + 21, gy_ - 24, '+5V', size=2.0)
-    sh.text(gx_ + 30, gy_ - 16, 'đèn LED USB 6 bóng', size=2.0)
+    sh.text(gx_ + 30, gy_ - 16, 'LED dây 2835 5 V, 6 bóng', size=2.0)
     notes(sh, 262, 226, 'GHI CHÚ', [
         'Nối theo nhãn mạng: các đầu cùng tên là cùng một dây. Mũi nhãn chỉ chiều tín hiệu.',
         'RC522, IR, còi dùng 3,3 V; không cấp 5 V cho RC522.',
@@ -906,11 +906,12 @@ def bv10():
     sh.rect(x - 2, y + 9, 10, 9, sw=W_THIN); sh.rect(x + 56, y + 7, 9, 13, sw=W_THIN)
     sh.dh(x, x + 63, y + 27, 5, '63'); sh.dv(x + 65, y, y + 27, 4, '≈ 27')
     sh.text(x, y + 39, 'vào 9–36 V, ra 5,2 V 5 A', size=2.3)
-    # LED USB
-    x, y = 260, 100; title(x, y - 4, 'Đèn LED USB (đã cắt)')
-    sh.rect(x, y, 60, 13, sw=W_THICK, rx=3)
-    for i in range(6): sh.rect(x + 5 + i * 9.2, y + 4, 5, 5, sw=W_THIN)
-    sh.dh(x, x + 60, y + 13, 5, '≈ 60'); sh.dv(x + 60, y, y + 13, 5, '≈ 13')
+    # đoạn LED dây 2835 5 V, 120 bóng/m
+    x, y = 260, 100; title(x, y - 4, 'LED dây 2835 5 V (1 đoạn)')
+    sh.rect(x, y, 50, 8, sw=W_THICK)
+    for i in range(6): sh.rect(x + 2.6 + i * 8.33, y + 2.6, 3.5, 2.8, sw=W_THIN)
+    sh.dh(x, x + 50, y + 8, 5, '50'); sh.dv(x + 50, y, y + 8, 5, '8')
+    sh.text(x, y + 22, '6 bóng ≈ 100 mA; cắt đúng vạch, hàn dây +5V và – (về C của S8050)', size=2.1)
     # bảng thông số và nguồn tra cứu
     cols = [('Linh kiện', 34), ('Kích thước chuẩn (mm)', 40), ('Điện', 50), ('Nguồn tra cứu', 120)]
     rows = [['Servo SG90', '22,6 × 12 × 30; tai 32', '4,8–6 V; chạy 100–250 mA, kẹt ≈ 0,7 A', 'Tower Pro SG90 datasheet (1,8 kg·cm); số đo TS90M của người bán'],
@@ -949,7 +950,7 @@ def bv11():
     cols2 = [('Khối', 36), ('Dòng điển hình', 24), ('Dòng lớn nhất', 24), ('Nguồn', 16)]
     rows2 = [['ESP32 (Wi-Fi)', '160 mA', '240 mA', '5 V'], ['ESP32-CAM × 2', '2 × 180', '2 × 310', '5 V'],
              ['Servo SG90 × 2', '1 × 250 (1 làn)', '2 × 250', '5 V'],
-             ['Đèn LED USB × 2', '2 × 120', '2 × 120', '5 V'], ['WS2812 × 2', '2 × 20', '2 × 60', '5 V'],
+             ['LED dây 2835 × 2 đoạn', '2 × 100', '2 × 100', '5 V'], ['WS2812 × 2', '2 × 20', '2 × 60', '5 V'],
              ['Tổng nhánh 5 V', '≈ 1,1 A', '≈ 1,7 A', 'hạ áp 5 A'],
              ['RC522 × 2, IR × 4, còi', '≈ 110 mA', '≈ 150 mA', '3V3 ESP32'],
              ['Adapter 12 V', '≈ 0,5 A', '≈ 0,8 A', '12 V 3 A']]

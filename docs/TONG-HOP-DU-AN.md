@@ -294,7 +294,7 @@ Các bài nhận dạng cần cài Tesseract-OCR.
 
 ## 7. Việc còn lại
 
-1. Mua linh kiện theo bảng mua sắm, khoảng 2,21 triệu đồng (gồm khoảng 800 nghìn thuê in 3D cả xe mẫu, giá ước tính).
+1. Mua linh kiện theo bảng mua sắm, khoảng 2,2 triệu đồng (gồm khoảng 800 nghìn thuê in 3D cả xe mẫu, giá ước tính).
 2. In thử 1 hộp camera và 1 tủ barie (`tools/in-3d/`), lắp linh kiện thật vào để kiểm khe, rồi in đủ bộ. Cắt đế và kính mica trong theo rập và kích thước trong `tools/in-3d/README.md`, hàn bo chính theo BV-08.
 3. Nạp firmware, thử từng khối theo quy trình 9 bước (`firmware/README.md`), ghi lại kết quả.
 4. Nạp 2 ESP32-CAM, căn góc camera bằng thước góc trên rập tờ 7 (dùng chân cột in 3D thì áp cạnh phẳng của đế vào mép đảo là đúng góc).
@@ -330,6 +330,7 @@ Các bài nhận dạng cần cài Tesseract-OCR.
 11. **Chi tiết in 3D (13/12/2026):** dựng bằng Python (`tools/in-3d/in3d.py`, thư viện manifold3d) các chi tiết in thay mica và ống nhôm: cụm camera (chân cột liền tay đỡ đèn và khối vát 15°, hộp có khe giữ ESP32-CAM, mái), tủ barie có sẵn lỗ servo SG90 và khe IR, cột đỡ đầu cần, thân chốt và vách sau. Đế cột camera có cạnh phẳng áp vào mép đảo để tự đúng góc 35,8°. Ghép thử trên máy không chồng lấn, tâm ống kính cao 97 mm như BV-07. Chưa in thử. Bản vẽ BV-04 đến BV-07 vẫn vẽ theo phương án mica.
     Cùng ngày, in 3D thêm khung kính chốt (liền 4 trụ góc, 2 quầy), mái liền biển tên và cần barie; thân chốt có sẵn gá RC522, WS2812, còi, FC-51; tủ barie có bệ FC-51. Bảng mua sắm: các món mica màu, nhôm, inox về 0, thêm dòng in 3D 600 nghìn (tổng thành 2,01 triệu). Chỉ còn đế và kính mica trong là cắt tay.
     Cùng ngày, rà độ khớp với `geom.py`: chốt, tủ, trục servo, cụm camera khớp; sửa đầu cần barie (trước đây đầu chặn dày 6 không lọt rãnh 5 của ngàm và chồng 1 mm lên ngàm, nay thòng xuống nằm trong rãnh); bỏ gờ dưới khung kính (phải in treo). Thêm xe máy mẫu 1:10 dạng khối đơn giản, in 2 nửa, và biển số trống phóng to 44 × 30 (dán decal; ước tính khoảng 207 × 168 px trong ảnh 800 × 600, gấp 4 lần diện tích biển cũ). Tờ decal 28 biển `tools/in-3d/bien-so-dan-xe-A4.pdf` (sinh bằng `bien_so.py`), thử trên ảnh giả lập đọc đúng 28/28; ghép thử cả làn vào trên máy: xe không chạm gì, camera thấy trọn biển, 2 tia IR gặp xe ở khoảng 75 mm.
+    Cùng ngày, chốt đèn chiếu biển là đoạn LED dây 2835 5 V (120 bóng/m, cắt 50 mm, 6 bóng ≈ 100 mA) qua S8050 như BV-08, thay đèn LED USB 6 bóng; sửa BV-01, BV-08, BV-10, BV-11 và bảng mua sắm.
     Cùng ngày, rà toàn bộ phần mô hình trước khi in: ghép thử cả 2 làn (không va chạm, camera thấy trọn biển, 2 tia IR gặp xe), so khe với thông số chuẩn linh kiện. Sửa hộp camera (bo ESP32-CAM trước chỉ ăn gân 0,5 mm, gân sau chạm chân header; nay hộp 36 × 32, bo tì 2 gân trước, trước bo còn ≈ 9 mm cho ống kính), nới lỗ servo, lỗ tai, chốt WS2812, vòng còi, nắp tủ; vát ke thân chốt; cột đỡ cần in lật ngược. **Firmware camera trước đó không điều khiển GPIO13 nên đèn chiếu biển (qua S8050, BV-08) không sáng**; nay bật suốt khi camera chạy (đã biên dịch thử).
     Cùng ngày: lỗ jack DC ở mặt sau đế đổi Ø8 → Ø11 cho khớp jack bắt panel DC-022 (ren khoảng 11 mm) đã chọn (BV-03, rập tờ 10, bảng mua sắm dòng 18).
     Cùng ngày: ESP32 dùng cổng USB-C nên cáp nối dài bắt panel đổi sang USB-C (BV-03, BV-11, rập tờ 10, bảng mua sắm).
@@ -342,5 +343,5 @@ Các bài nhận dạng cần cài Tesseract-OCR.
   - Gồm: tổng quan tài liệu, research gap, chỉ tiêu, sơ đồ khối, lưu đồ, nối dây, kiến trúc phần mềm, kịch bản kiểm thử, tiến độ, máy chủ nhận dạng, hạn chế, tài liệu tham khảo IEEE.
   - Ngày 13/12/2026 đã sửa cho khớp phần cứng hiện tại: dự toán 1,64 triệu (gộp theo nhóm, khớp bảng mua sắm), bỏ DFPlayer, loa, camera người lái, đổi MG996R sang SG90, sửa chân còi trong sơ đồ nối dây.
 - **Bảng mua sắm "Moto-Chan – Danh sách linh kiện cần mua"** (Claude Sheets): https://claude.ai/artifact/GbPtHeuprtjp8GVSDbfbmW
-  - 50 dòng, tổng dự kiến khoảng 2.211.900 đ, có ô tick "Đã mua". Ngày 13/12/2026 các món được thay bằng in 3D đặt số lượng 0, thêm dòng in 3D.
+  - 50 dòng, tổng dự kiến khoảng 2.196.900 đ, có ô tick "Đã mua". Ngày 13/12/2026 các món được thay bằng in 3D đặt số lượng 0, thêm dòng in 3D.
   - Đã sửa ngày 13/12/2026 cho khớp BV-11: bỏ DFPlayer Mini, loa 3 W, thẻ microSD; servo MG996R đổi sang SG90 (hoặc TS90M); điện trở 1 kΩ còn 2; vít tai servo M2 × 8; còi là module 3 chân kích mức thấp.
