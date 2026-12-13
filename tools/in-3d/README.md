@@ -105,6 +105,10 @@ Chốt in thành 4 phần: thân dưới, vách sau, khung kính và mái.
 Xe chỉ là vài khối dáng xe tay ga (thân, yên, sàn, yếm, tay lái, 2 bánh), dài 186, rộng 60, cao 108. Thứ quan trọng là **biển số to, dễ đọc**.
 
 - **Biển trống 44 × 30 mm**, gấp đôi biển 1:10 mỗi chiều, có viền nổi, **không in số**. In 4 biển trắng, dán decal biển số in giấy vào lòng biển rồi đặt vào hốc ở đuôi xe. Thay biển để thử ca đánh tráo (thẻ đúng, biển sai).
+- **Decal biển số in sẵn:** [`bien-so-dan-xe-A4.pdf`](bien-so-dan-xe-A4.pdf), 1 tờ A4 có 28 biển cỡ 42,5 × 28,5 (vừa lòng biển), trang 2 là danh sách để ghi kết quả thử. In tỉ lệ 100 %, đo thước 50 mm trên tờ rồi mới cắt. In laser trên giấy decal mờ để không loá.
+  - Biển là số ngẫu nhiên, không phải biển xe thật. Mọi biển khác nhau ít nhất 3 ký tự, vì máy chủ cho lệch 1 ký tự khi so biển lúc ra; lấy 2 biển bất kỳ là thử được ca đánh tráo.
+  - Chữ Arial Bold cao 9 mm, chừa 2,5 mm tới viền. Thử trên ảnh giả lập đúng góc camera (`python tools/in-3d/thu_bien_so.py`): đọc đúng 28/28 ở cả 4 lượt ngẫu nhiên. Chữ to 10,2 mm sát viền thì số 5 đầu biển hay bị đọc thành 9 (21/28), nên đừng phóng chữ to hơn. Chưa thử trên camera thật.
+  - Sinh lại hoặc đổi biển: sửa `bien_so.py` (SEED, N) rồi chạy `python tools/in-3d/bien_so.py`.
 - **Vì sao 44 × 30:** camera nhìn xéo 35,8° nên biển trông hẹp lại khoảng 0,81 lần. Biển hơi bè thì qua camera trông có tỉ lệ khoảng 1,2, nằm trong khoảng 1,05–2,0 mà `server/nhan_dang.py` lọc vùng biển. Ước tính trong ảnh SVGA 800 × 600, biển rộng khoảng **207 × 168 px, chiếm khoảng 7 % khung** (biển 22 × 16 cũ chỉ khoảng 100 × 90 px, 2 %). Con số dựa trên góc ngang ống kính OV2640 thường khoảng 52°, chưa chụp thật.
 - **Tâm biển cao 58**, đúng điểm camera đang ngắm (BV-07), nên không phải chỉnh camera.
 - **In:** xe chia 2 nửa trái và phải, úp mặt cắt xuống bàn nên không cần support. Hai lỗ Ø1,8 trên mặt cắt: cắm 2 đoạn sợi nhựa 1,75 dài khoảng 6 mm cho 2 nửa ghép đúng, rồi dán keo 502. Bánh xe in liền thân, không quay; đẩy xe trượt trên mặt đường.
