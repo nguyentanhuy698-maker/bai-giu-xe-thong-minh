@@ -43,6 +43,7 @@ const bool FLIP_V = false, MIRROR_H = false;  // lật ảnh nếu camera gắn 
 #define PCLK_GPIO_NUM 22
 #define FLASH_LED 4       // đèn flash trắng trên bo: tắt, vì đã có đèn LED chiếu biển số riêng
 #define RED_LED 33        // LED đỏ nhỏ mặt sau, sáng khi LOW: báo đã vào Wi-Fi
+#define LAMP_PIN 13       // đèn LED chiếu biển số qua transistor S8050 (BV-08): bật suốt khi camera chạy
 
 httpd_handle_t webHttpd = NULL, streamHttpd = NULL;
 uint32_t shots = 0;
@@ -122,6 +123,7 @@ void setup() {
   Serial.begin(115200);
   pinMode(FLASH_LED, OUTPUT); digitalWrite(FLASH_LED, LOW);
   pinMode(RED_LED, OUTPUT); digitalWrite(RED_LED, HIGH);
+  pinMode(LAMP_PIN, OUTPUT); digitalWrite(LAMP_PIN, HIGH);   // GPIO13 chỉ dùng cho thẻ SD, firmware không dùng SD
   Serial.printf("\n=== %s ===\n", CAM_NAME);
   if (!initCamera()) { delay(3000); ESP.restart(); }
   WiFi.mode(WIFI_STA);

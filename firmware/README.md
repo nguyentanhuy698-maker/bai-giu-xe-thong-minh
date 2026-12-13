@@ -107,6 +107,7 @@ Cả hai bản đặt `mqtt.setBufferSize(512)`: lệnh của server kèm biển
 
 1. Board **AI Thinker ESP32-CAM**. Nạp bằng đế **ESP32-CAM-MB** (cắm micro USB là nạp được).
 2. Mở `camera_bien_so/camera_bien_so.ino`, sửa `WIFI_SSID`, `WIFI_PASS`. Con làn vào để `CAM_NAME = "cam-vao"`, nạp; đổi thành `"cam-ra"`, nạp con thứ hai.
+   - Đèn chiếu biển số nối qua transistor S8050 vào **GPIO13** của ESP32-CAM (BV-08). Firmware bật chân này suốt khi camera chạy; đèn flash trắng trên bo (GPIO4) luôn tắt.
 3. Serial Monitor 115200 in ra IP. Mở `http://<IP>:81/stream` trên trình duyệt để căn góc camera theo thước 35,8° / 15° (rập tờ 7).
 4. Trên laptop: `python firmware/kiem_tra/chup_thu_camera.py <IP cam vào> <IP cam ra>` rồi mở thư mục `anh_thu` xem biển số có rõ không.
 
