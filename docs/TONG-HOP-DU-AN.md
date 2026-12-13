@@ -292,7 +292,7 @@ Các bài nhận dạng cần cài Tesseract-OCR.
 
 ## 7. Việc còn lại
 
-1. Mua linh kiện theo bảng mua sắm, khoảng 1,9 triệu đồng (bỏ DFPlayer, loa, thẻ nhớ thì thấp hơn).
+1. Mua linh kiện theo bảng mua sắm, khoảng 1,64 triệu đồng.
 2. Cắt vỏ theo rập, làm đế, hàn bo chính theo BV-08.
 3. Nạp firmware, thử từng khối theo quy trình 9 bước (`firmware/README.md`), ghi lại kết quả.
 4. Nạp 2 ESP32-CAM, căn góc camera bằng thước góc trên rập tờ 7.
@@ -332,8 +332,7 @@ Các bài nhận dạng cần cài Tesseract-OCR.
 
 - **Báo cáo "ĐA2 – Tổng quan tài liệu & Research gap"** (Claude Doc): https://claude.ai/artifact/JFritMCCbNo87AHH3DowJs
   - Gồm: tổng quan tài liệu, research gap, chỉ tiêu, sơ đồ khối, lưu đồ, nối dây, kiến trúc phần mềm, kịch bản kiểm thử, tiến độ, máy chủ nhận dạng, hạn chế, tài liệu tham khảo IEEE.
-  - Lưu ý: bảng dự toán trong báo cáo còn ghi 1,49 triệu và còn dòng "camera người lái". Bảng mua sắm bên dưới mới là bản đúng.
+  - Ngày 13/12/2026 đã sửa cho khớp phần cứng hiện tại: dự toán 1,64 triệu (gộp theo nhóm, khớp bảng mua sắm), bỏ DFPlayer, loa, camera người lái, đổi MG996R sang SG90, sửa chân còi trong sơ đồ nối dây.
 - **Bảng mua sắm "Moto-Chan – Danh sách linh kiện cần mua"** (Claude Sheets): https://claude.ai/artifact/GbPtHeuprtjp8GVSDbfbmW
-  - 51 món, tổng dự kiến khoảng 1.897.200 đ, có ô tick "Đã mua".
-  - Lưu ý: bảng mua sắm và báo cáo **còn dòng DFPlayer Mini, loa 3 W, thẻ nhớ microSD** từ trước khi bỏ loa (12/2026). Không mua 3 món này.
-  - Bảng mua sắm và báo cáo còn ghi **servo MG996R**. Mua **SG90** (hoặc TS90M) thay vào.
+  - 48 món, tổng dự kiến khoảng 1.636.900 đ, có ô tick "Đã mua".
+  - Đã sửa ngày 13/12/2026 cho khớp BV-11: bỏ DFPlayer Mini, loa 3 W, thẻ microSD; servo MG996R đổi sang SG90 (hoặc TS90M); điện trở 1 kΩ còn 2; vít tai servo M2 × 8; còi là module 3 chân kích mức thấp.
